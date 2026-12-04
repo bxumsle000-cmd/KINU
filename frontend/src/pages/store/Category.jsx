@@ -1,6 +1,6 @@
 import { api } from "../../js/api.js";
 import { toast } from "../../js/toast.js";
-import { CountContext } from "../../js/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider.jsx";
 import { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
 import Breadcrumb from "../../component/store/product/Breadcrumb.jsx";

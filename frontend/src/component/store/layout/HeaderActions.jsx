@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react'
 import { Link, useNavigate } from "react-router-dom";
 import { getToken } from "../../../js/auth.js";
-import { CountContext } from "../../../js/CountProvider.jsx";
+import { CountContext } from "../CountProvider.jsx";
 import MemberMenu from "./MemberMenu.jsx";
 
 /** Header 右邊：搜尋、各功能 */

@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from 'react'
-import { api } from './api.js';
+import { api } from '../../js/api.js';
 
 /** 在元件裡用：const { cartCount, refreshCart } = useContext(CountContext); */
 // eslint-disable-next-line react-refresh/only-export-components

@@ -5,7 +5,7 @@ import { api } from "../../js/api.js";
 import { toast } from "../../js/toast.js";
 import { money, fmtDate } from "../../js/format.js";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout.js";
-import { CountContext } from "../../js/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider.jsx";
 import CartItem from "../../component/store/CartItem.jsx";
 
 function Cart() {

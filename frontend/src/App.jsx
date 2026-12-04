@@ -21,7 +21,7 @@ import RequireLogin from "./component/guard/RequireLogin.jsx";
 import NewArrivals from "./pages/store/NewArrivals.jsx";
 import MemberLayout from "./pages/store/MemberLayout.jsx";
 import MemberProfile from "./pages/store/MemberProfile.jsx";
-import { CountProvider } from "./js/CountProvider.jsx";
+import { CountProvider } from "./component/store/CountProvider.jsx";
 import AdminLogin from "./pages/admin/AdminLogin.jsx";
 import ProductDepartmentHome from "./pages/admin/ProductDepartmentHome.jsx";
 import OrderHome from "./pages/admin/OrderHome.jsx";

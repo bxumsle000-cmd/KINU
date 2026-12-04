@@ -10,7 +10,7 @@ import {
   SHIPPING_OPTIONS,
   PAYMENT_OPTIONS,
 } from "../../js/checkout.js";
-import { CountContext } from "../../js/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider.jsx";
 
 const inputClass =
   "w-full border-b border-[#d6d0c7] bg-transparent py-2 text-[14px] tracking-[.04em] outline-none focus:border-black";
@@ -310,7 +310,9 @@ function Checkout() {
     }
   }
 
-  // 結帳頁必須由購物車導入
+  // 結帳頁必須由購物車導入：Cart 的 goCheckout() 會帶 state（{ coupon }，沒用券也是物件）
+  // 直接輸入網址進來時 state 為 null → 導回購物車
+  // replace：取代這筆瀏覽紀錄，避免按上一頁又回到 /checkout 被導回來
   if (!location.state) {
     return <Navigate to="/cart" replace />;
   }

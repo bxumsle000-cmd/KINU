@@ -17,7 +17,7 @@
 前端先用 Firebase SDK 跳出 Google 登入視窗，拿到 Firebase 的 **ID token**，再送來這裡換我們自己的 JWT。
 之後呼叫其他 API 時，放在 header：`Authorization: Bearer <token>`（JWT 有效 1 天）。
 
-> 全組共用 Firebase 專案 `kinu-62cd9`，前端設定在 `frontend/.env`、後端在 `application.yml`，clone 下來就能用。細節見 [`docs/firebase-setup.md`](../../firebase-setup.md)。
+> 全組共用 Firebase 專案 `kinu-62cd9`，前端設定在 `frontend/.env`、後端在 `application.yml`，clone 下來就能用。細節見 [`docs/firebase-setup.md`](../../note/firebase-setup.md)。
 
 ### Request
 

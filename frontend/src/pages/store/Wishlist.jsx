@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
 import { api } from "../../js/api.js";
 import { toast } from "../../js/toast.js";
-import { CountContext } from "../../js/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider.jsx";
 import WishListCard from "../../component/store/WishListCard.jsx";
 
 function Wishlist(){

@@ -6,7 +6,7 @@ import Pagination from "../../component/common/Pagination.jsx";
 import { api } from "../../js/api.js";
 import { getToken } from "../../js/auth.js";
 import { toast } from "../../js/toast.js";
-import { CountContext } from "../../js/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider.jsx";
 
 function NewArrivals() {
     const navigate = useNavigate();
