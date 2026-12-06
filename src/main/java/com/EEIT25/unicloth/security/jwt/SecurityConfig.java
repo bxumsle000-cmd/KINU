@@ -2,9 +2,12 @@ package com.EEIT25.unicloth.security.jwt;
 
 import com.EEIT25.unicloth.repository.member.MemberProfileRepository;
 import com.EEIT25.unicloth.repository.staff.StaffRepository;
+import com.EEIT25.unicloth.security.ratelimit.RateLimitFilter;
+import com.EEIT25.unicloth.security.ratelimit.RateLimitProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -32,6 +35,7 @@ import java.nio.charset.StandardCharsets;
  *   <li>登入了但還沒補填個人資料：只能查自己的資料、補填資料，其他 /api/** 回 403</li>
  *   <li>/api/admin/** 只有員工 token 能用（員工登入除外），/api/admin/部門/** 還要屬於該部門（ADMIN 管理者例外，所有部門都能進）；員工 token 也不能用會員的 API</li>
  *   <li>/api 以外（圖片、影片、Swagger、/error）都放行</li>
+ *   <li>員工登入、結帳經過 {@link RateLimitFilter}，短時間呼叫太多次回 429</li>
  *   <li>未登入打到要登入的 API → 401、沒補填資料 → 403，body 跟其他錯誤一樣是 ErrorResponse 格式的 JSON</li>
  * </ul>
  */
@@ -43,6 +47,8 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final MemberProfileRepository memberProfileRepository;
     private final StaffRepository staffRepository;
+    private final StringRedisTemplate redisTemplate;
+    private final RateLimitProperties rateLimitProperties;
 
     /** 跟 GlobalExceptionHandler 回的格式一樣，前端 api.js 會讀 message 顯示 */
     private static final String UNAUTHORIZED_BODY = "{\"code\":401,\"message\":\"尚未登入或登入已失效\"}";
@@ -99,7 +105,9 @@ public class SecurityConfig {
                 )
 
                 // 掛在「表單登入 Filter」的位置之前，讓授權規則判斷時 SecurityContext 已經有身分
-                .addFilterBefore(new JwtAuthFilter(jwtService, staffRepository), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthFilter(jwtService, staffRepository), UsernamePasswordAuthenticationFilter.class)
+                // 次數限制排在 JwtAuthFilter 後面：結帳要用會員 ID 計數，得先辨識完身分
+                .addFilterAfter(new RateLimitFilter(redisTemplate, rateLimitProperties), JwtAuthFilter.class);
 
         return http.build();
     }

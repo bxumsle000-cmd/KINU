@@ -7,12 +7,14 @@ import com.EEIT25.unicloth.repository.member.MemberProfileRepository;
 import com.EEIT25.unicloth.repository.member.MemberRepository;
 import com.EEIT25.unicloth.repository.staff.StaffRepository;
 import com.EEIT25.unicloth.security.jwt.JwtProperties;
+import com.EEIT25.unicloth.security.ratelimit.RateLimitProperties;
 import com.EEIT25.unicloth.security.jwt.JwtService;
 import com.EEIT25.unicloth.security.jwt.SecurityConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -40,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = SecurityConfigTest.DummyController.class)
 @Import({SecurityConfig.class, JwtService.class, CurrentMember.class, CurrentStaff.class, SecurityConfigTest.DummyController.class})
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, RateLimitProperties.class})
 class SecurityConfigTest {
 
     @Autowired MockMvc mockMvc;
@@ -52,6 +54,8 @@ class SecurityConfigTest {
     @MockitoBean MemberProfileRepository memberProfileRepository;
     // JwtAuthFilter 用它確認員工存在且沒被停用（staffToken() 會順便設定好）；CurrentStaff 也需要它
     @MockitoBean StaffRepository staffRepository;
+    // 次數限制用的 Redis：mock 的 execute 回 null，RateLimitFilter 會當成沒超過上限放行，不影響這裡測的授權規則
+    @MockitoBean StringRedisTemplate redisTemplate;
 
     @BeforeEach
     void allMembersHaveProfile() {

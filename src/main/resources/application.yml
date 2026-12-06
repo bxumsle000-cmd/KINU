@@ -61,6 +61,13 @@ spring:
   # ============================== 其他設定 ==============================
   # Spring Data 的設定
   data:
+    # Redis 連線：API 次數限制（RateLimitFilter）的計數存在這裡
+    # 本機連 docker-compose 的 redis（16379 port）；Railway 設環境變數 REDIS_URL（引用 Redis 服務的 ${{Redis.REDIS_URL}}）
+    redis:
+      url: "${REDIS_URL:redis://localhost:16379}"
+      # Redis 連不上時最多等 1 秒就放棄（預設 60 秒，會讓登入、結帳卡住）；放棄後 RateLimitFilter 直接放行
+      timeout: 1s
+      connect-timeout: 1s
     # Spring Data 跟 Web（Controller）整合的設定
     web:
       # 分頁（Pageable / Page）相關設定
@@ -84,6 +91,26 @@ jwt:
   secret: "${JWT_SECRET:7f3c9a1e5b2d84f06c1a9e3b7d5f2048a6c3e9b1d7f5024c8a6e3b9d1f7c5a20}"
   # token 有效時間：86400000 毫秒 = 1 天
   expiration-ms: 86400000
+
+# ============================== API 次數限制（RateLimitFilter） ==============================
+# 同一個來源在 window-seconds 秒內最多呼叫 max-requests 次，超過回 429
+rate-limit:
+  # 員工登入：用 IP 計數，防暴力猜密碼
+  admin-login:
+    max-requests: 5
+    window-seconds: 60
+  # 結帳：用會員 ID 計數，防程式大量下單鎖庫存
+  checkout:
+    max-requests: 3
+    window-seconds: 60
+
+# ============================== 健康檢查（Actuator） ==============================
+# 加了 Redis 後，/actuator/health 預設也會檢查 Redis；Redis 掛了不該讓整個服務被判定成不健康
+# （次數限制在 Redis 連不上時本來就會放行），所以關掉 Redis 這一項
+management:
+  health:
+    redis:
+      enabled: false
 
 # ============================== Firebase 登入 ==============================
 # 以下是專案自訂的設定，由 FirebaseTokenVerifier 用 @Value 讀取

@@ -58,15 +58,18 @@ Kinu 是一個服飾電商網站，分成給顧客購物的**前台商店**，�
 
 ## Railway 上的架構
 
-Railway 專案 `responsible-intuition` 裡有三個服務，都從 GitHub 的 `main` 分支自動部署：
+Railway 專案 `responsible-intuition` 裡有四個服務，`KINU`、`analytics` 從 GitHub 的 `main` 分支自動部署：
 
 | 服務 | 內容 |
 |------|------|
 | `KINU` | Spring Boot（含前端），用根目錄的 `Dockerfile` 打包；掛 Volume `/data` 存後台上傳的商品圖片 |
 | `Postgres` | 資料庫，掛 Volume 保存資料 |
 | `analytics` | Python 銷售分析服務，只在 Railway 內部網路給 `KINU` 呼叫，沒有對外網址 |
+| `Redis` | API 次數限制的計數（員工登入、結帳），只在內部網路給 `KINU` 用 |
 
-`KINU` 服務用環境變數覆蓋 `application.yml` 的本機預設值：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`JWT_SECRET`、`PRODUCT_IMAGE_DIR`、`ANALYTICS_BASE_URL`、`ECPAY_RETURN_URL`、`ECPAY_CLIENT_BACK_URL`、`SHOW_SQL`、`SWAGGER_ENABLED`。
+`KINU` 服務用環境變數覆蓋 `application.yml` 的本機預設值：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`JWT_SECRET`、`PRODUCT_IMAGE_DIR`、`ANALYTICS_BASE_URL`、`ECPAY_RETURN_URL`、`ECPAY_CLIENT_BACK_URL`、`SHOW_SQL`、`SWAGGER_ENABLED`、`REDIS_URL`（設成 `${{Redis.REDIS_URL}}`）。
+
+> 展示時記得 `Redis` 也要一起開。Redis 沒開也能用，只是次數限制不會生效。
 
 ---
 
@@ -80,9 +83,10 @@ Railway 專案 `responsible-intuition` 裡有三個服務，都從 GitHub 的 `m
 docker compose up -d
 ```
 
-會啟動三個容器：
+會啟動四個容器：
 
 - `unicloth-postgres`：PostgreSQL 資料庫
+- `unicloth-redis`：API 次數限制的計數（員工登入每分鐘 5 次、結帳每分鐘 3 次，上限在 `application.yml` 的 `rate-limit`）
 - `unicloth-tunnel`：綠界付款通知用的對外網址
 - `unicloth-analytics`：行銷後台「銷售數據」用的分析服務（第一次要建映像檔，要等幾分鐘）
 
