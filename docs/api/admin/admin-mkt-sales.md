@@ -15,10 +15,10 @@
 | 會員與顧客 | GET | `/api/admin/mkt/sales/members` | 200 | 指標 + 新舊客、性別、年齡統計 |
 | 折價券成效 | GET | `/api/admin/mkt/sales/coupons` | 200 | 指標 + 每張券的成效 |
 
-**數字不是 Spring Boot 算的**：Spring Boot 只負責擋權限，再轉給 Python 分析服務（只開在本機 `127.0.0.1:8000`，前端連不到），Python 算好的 JSON 原樣回傳。
+**數字不是 Spring Boot 算的**：Spring Boot 只負責擋權限，再轉給 Python 分析服務（只開在本機 `127.0.0.1:8001`，前端連不到），Python 算好的 JSON 原樣回傳。
 
 ```
-React → Spring Boot /api/admin/mkt/sales/**（擋權限）→ Python http://127.0.0.1:8000/sales/**
+React → Spring Boot /api/admin/mkt/sales/**（擋權限）→ Python http://127.0.0.1:8001/sales/**
 ```
 
 **期間 `range`（每支都一樣，匯出除外）：**

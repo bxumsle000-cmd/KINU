@@ -102,7 +102,7 @@ services:
       DB_PORT: "5432"                 # 容器內的埠號，不是你電腦的 15432
       DB_PASSWORD: "Eeit25@Unicloth"
     ports:
-      - "127.0.0.1:8000:8000"         # 只開給本機，Spring Boot 用 http://127.0.0.1:8000 連
+      - "127.0.0.1:8001:8001"         # 只開給本機，Spring Boot 用 http://127.0.0.1:8001 連（8000 被 AI Team OS 佔用）
     restart: unless-stopped
 
 volumes:

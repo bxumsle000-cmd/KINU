@@ -171,5 +171,5 @@ order:
 # ============================== 銷售數據（Python 分析服務） ==============================
 # 行銷後台的銷售數據由 analytics/main.py 計算，Spring Boot 擋完權限再轉給它（見 AdminSalesService）
 analytics:
-  # 分析服務的網址，預設是本機 8000 port；可用環境變數 ANALYTICS_BASE_URL 覆蓋
-  base-url: "${ANALYTICS_BASE_URL:http://127.0.0.1:8000}"
+  # 分析服務的網址，預設是本機 8001 port（8000 被 AI Team OS 佔用）；可用環境變數 ANALYTICS_BASE_URL 覆蓋
+  base-url: "${ANALYTICS_BASE_URL:http://127.0.0.1:8001}"

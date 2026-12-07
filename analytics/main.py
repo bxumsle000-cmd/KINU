@@ -2,12 +2,12 @@
 銷售數據的 Python 分析服務（FastAPI）。
 
 只給 Spring Boot 呼叫，前端不會直接連過來：
-  React → Spring Boot /api/admin/mkt/sales/**（擋權限，只有 MKT、ADMIN）→ 這裡 http://127.0.0.1:8000
+  React → Spring Boot /api/admin/mkt/sales/**（擋權限，只有 MKT、ADMIN）→ 這裡 http://127.0.0.1:8001
 
 平常不用自己啟動：docker compose up -d 會一起把它跑起來（見 docker-compose.yml 的 analytics 服務）。
 改了程式要重建容器才會生效：docker compose up -d --build analytics
 
-想不透過 Docker 直接跑（例如除錯），先停掉容器，不然 8000 會被佔走：
+想不透過 Docker 直接跑（例如除錯），先停掉容器，不然 8001 會被佔走：
   docker compose stop analytics
   pip install -r analytics/requirements.txt   # 第一次才要
   python analytics/main.py
@@ -85,4 +85,4 @@ def get_coupon_performance(range: str = "30d"):
 
 if __name__ == "__main__":
     # 直接跑只聽 127.0.0.1；在容器裡要聽 0.0.0.0，Docker 才轉得進來（docker-compose.yml 設 ANALYTICS_HOST，埠號一樣只開給本機）
-    uvicorn.run(app, host=os.getenv("ANALYTICS_HOST", "127.0.0.1"), port=8000)
+    uvicorn.run(app, host=os.getenv("ANALYTICS_HOST", "127.0.0.1"), port=8001)
