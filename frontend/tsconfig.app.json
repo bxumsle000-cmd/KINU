@@ -17,8 +17,6 @@
     "jsx": "react-jsx",
 
     /* 轉換期間允許 .js/.jsx 和 .ts/.tsx 並存；全部轉完後移除 */
-    "allowJs": true,
-    "checkJs": false,
 
     /* 嚴格檢查 */
     "strict": true,
