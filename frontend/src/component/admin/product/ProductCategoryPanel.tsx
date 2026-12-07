@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { errorMessage } from "../../../js/api";
+import type { Schema } from "../../../types/schema";
+
+type CategoryTree = Schema<"AdminCategoryTreeResponse">;  // 分類樹的一個節點（含子分類）
 import { getAdminToken } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -27,14 +31,18 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
 function CategoryNode({
                           category,
                           level,
                           onAddChild,
-                      }) {
+                      }: {
+    category: CategoryTree;                          // 這個分類
+    level: number;                                   // 第幾層，0 = 最上層
+    onAddChild: (parent: CategoryTree) => void;      // 在這個分類底下新增子分類
+}) {
     const children =
         category.children || [];
 
@@ -121,7 +129,11 @@ function CreateCategoryModal({
                                  parent,
                                  onClose,
                                  onCreated,
-                             }) {
+                             }: {
+    parent: CategoryTree;       // 新分類的上層
+    onClose: () => void;        // 關閉視窗
+    onCreated: () => void;      // 新增成功
+}) {
     const [name, setName] =
         useState("");
     const [code, setCode] =
@@ -136,7 +148,7 @@ function CreateCategoryModal({
         useState("");
 
     useEffect(() => {
-        function handleKeyDown(event) {
+        function handleKeyDown(event: KeyboardEvent) {
             if (
                 event.key ===
                 "Escape" &&
@@ -159,7 +171,7 @@ function CreateCategoryModal({
         };
     }, [onClose, submitting]);
 
-    async function submitCategory(event) {
+    async function submitCategory(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const normalizedName =
@@ -222,7 +234,7 @@ function CreateCategoryModal({
 
             onCreated();
         } catch (e) {
-            setError(e.message);
+            setError(errorMessage(e));
         } finally {
             setSubmitting(false);
         }
@@ -366,7 +378,7 @@ function CreateCategoryModal({
 
 function ProductCategoryPanel() {
     const [categories, setCategories] =
-        useState([]);
+        useState<CategoryTree[]>([]);
     const [loading, setLoading] =
         useState(true);
     const [error, setError] =
@@ -374,7 +386,7 @@ function ProductCategoryPanel() {
     const [refreshVersion, setRefreshVersion] =
         useState(0);
     const [createParent, setCreateParent] =
-        useState(null);
+        useState<CategoryTree | null>(null);
 
     useEffect(() => {
         async function loadCategories() {
@@ -383,13 +395,13 @@ function ProductCategoryPanel() {
 
             try {
                 const data =
-                    await adminRequest(
+                    await adminRequest<CategoryTree[]>(
                         "/api/admin/product/categories/tree"
                     );
 
                 setCategories(data || []);
             } catch (e) {
-                setError(e.message);
+                setError(errorMessage(e));
             } finally {
                 setLoading(false);
             }
@@ -512,7 +524,7 @@ function ProductCategoryPanel() {
     );
 }
 
-function countCategories(categories) {
+function countCategories(categories: CategoryTree[]): number {
     return categories.reduce(
         (total, category) =>
             total +

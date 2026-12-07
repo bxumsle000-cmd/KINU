@@ -1,7 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { errorMessage } from "../../../js/api";
 import { getAdminToken } from "../../../js/admin";
+import type { Schema } from "../../../types/schema";
 
-async function adminRequest(path, options = {}) {
+/**
+ * 缺貨 / 低庫存的一個規格（對應後端 AdminLowStockResponse.VariantResponse）。
+ * 手動定義的原因：後端另有一個同名的 AdminProductDetailResponse.VariantResponse，
+ * springdoc 用類別簡稱命名，兩個撞名後 api.d.ts 的 VariantResponse 變成商品詳細那一個，欄位不一樣。
+ */
+interface WarningVariant {
+    variantId: number;   // 規格 id
+    skuCode: string;     // SKU 編號
+    color: string;       // 顏色
+    size: string;        // 尺寸
+    stock: number;       // 目前庫存
+}
+
+/** 一件有庫存警示的商品；兩個規格清單換成上面手動定義的 WarningVariant */
+type StockWarning = Omit<Schema<"AdminLowStockResponse">, "outOfStockVariants" | "lowStockVariants"> & {
+    outOfStockVariants: WarningVariant[];   // 缺貨的規格
+    lowStockVariants: WarningVariant[];     // 庫存低於門檻的規格
+};
+
+/** 桌機表格、手機卡片共用的 props */
+interface WarningListProps {
+    warnings: StockWarning[];                   // 有警示的商品
+    onReceive: (productId: number) => void;     // 點「進貨」：切到進貨入庫並帶入這件商品
+}
+
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -26,7 +53,7 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
 /**
@@ -36,7 +63,7 @@ async function adminRequest(path, options = {}) {
  * /uploads/... 會保持不變。
  * http、https 與 data 圖片也會保持不變。
  */
-function resolveImageUrl(imageUrl) {
+function resolveImageUrl(imageUrl: string | null | undefined): string {
     if (!imageUrl) {
         return "";
     }
@@ -56,7 +83,10 @@ function resolveImageUrl(imageUrl) {
 function VariantList({
                          variants,
                          type,
-                     }) {
+                     }: {
+    variants: WarningVariant[];                 // 要列出的規格
+    type: "out-of-stock" | "low-stock";         // 缺貨或低庫存（決定顏色）
+}) {
     if (!variants.length) {
         return (
             <span className="text-muted">
@@ -112,7 +142,7 @@ function VariantList({
 
 function ProductImage({
                           imageUrl,
-                      }) {
+                      }: { imageUrl: string | null | undefined }) {
     const resolvedUrl =
         resolveImageUrl(imageUrl);
 
@@ -136,7 +166,7 @@ function ProductImage({
 function DesktopWarningTable({
                                  warnings,
                                  onReceive,
-                             }) {
+                             }: WarningListProps) {
     return (
         <div className="overflow-x-auto border border-line bg-white max-[760px]:hidden">
             <table className="w-full min-w-[760px] text-left text-[13px]">
@@ -232,7 +262,7 @@ function DesktopWarningTable({
 function MobileWarningCards({
                                 warnings,
                                 onReceive,
-                            }) {
+                            }: WarningListProps) {
     return (
         <div className="hidden gap-3 max-[760px]:grid">
             {warnings.map(warning => (
@@ -311,7 +341,7 @@ function MobileWarningCards({
 
 function ProductStockWarningPanel({
                                       onReceive,
-                                  }) {
+                                  }: { onReceive: (productId: number) => void }) {
     const [
         thresholdInput,
         setThresholdInput,
@@ -320,7 +350,7 @@ function ProductStockWarningPanel({
         useState(5);
 
     const [warnings, setWarnings] =
-        useState([]);
+        useState<StockWarning[]>([]);
     const [loading, setLoading] =
         useState(true);
     const [error, setError] =
@@ -345,13 +375,13 @@ function ProductStockWarningPanel({
                     });
 
                 const data =
-                    await adminRequest(
+                    await adminRequest<StockWarning[]>(
                         `/api/admin/product/inventory/warnings?${params.toString()}`
                     );
 
                 setWarnings(data || []);
             } catch (e) {
-                setError(e.message);
+                setError(errorMessage(e));
             } finally {
                 setLoading(false);
             }
@@ -360,7 +390,7 @@ function ProductStockWarningPanel({
         loadWarnings();
     }, [threshold, refreshVersion]);
 
-    function applyThreshold(event) {
+    function applyThreshold(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const nextThreshold =

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import ProductAnalyticsPanel from "../../component/admin/product/ProductAnalyticsPanel";
 import ProductCategoryPanel from "../../component/admin/product/ProductCategoryPanel";
 import ProductInventoryPanel from "../../component/admin/product/ProductInventoryPanel";
@@ -23,7 +23,10 @@ const TABS = [
 function ProductTabNavigation({
                                   activeTab,
                                   onChangeTab,
-                              }) {
+                              }: {
+    activeTab: string;                       // 目前在哪個功能頁（TABS 的 key）
+    onChangeTab: (tabKey: string) => void;   // 切換功能頁
+}) {
     return (
         <nav
             className="flex max-w-full items-center gap-1 overflow-x-auto"
@@ -59,7 +62,10 @@ function ProductTabNavigation({
 function ProductPanelLayout({
                                 tabNavigation,
                                 children,
-                            }) {
+                            }: {
+    tabNavigation: ReactNode;   // 右上角的功能列
+    children: ReactNode;        // 功能頁內容
+}) {
     return (
         <main className="px-8 py-10 max-[760px]:px-4 max-[760px]:py-6">
             <div className="mb-6 flex justify-end">
@@ -73,9 +79,9 @@ function ProductPanelLayout({
 
 function ProductDepartmentHome() {
     const [activeTab, setActiveTab] = useState("products");
-    const [receiveProductId, setReceiveProductId] = useState(null);
+    const [receiveProductId, setReceiveProductId] = useState<number | null>(null);  // 從庫存警示點「進貨」帶過來的商品 id
 
-    function changeTab(tabKey) {
+    function changeTab(tabKey: string) {
         setActiveTab(tabKey);
 
         if (tabKey === "inventory") {
@@ -83,7 +89,7 @@ function ProductDepartmentHome() {
         }
     }
 
-    function goToReceive(productId) {
+    function goToReceive(productId: number) {
         setReceiveProductId(productId);
         setActiveTab("inventory");
     }

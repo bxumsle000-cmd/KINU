@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { errorMessage } from "../../../js/api";
+import type { Schema } from "../../../types/schema";
 import { getAdminToken } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -25,10 +27,10 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
-function formatDateTime(value) {
+function formatDateTime(value: string | null | undefined): string {
     if (!value) {
         return "未設定";
     }
@@ -42,21 +44,21 @@ function formatDateTime(value) {
     });
 }
 
-function toDateTimeLocalValue(value) {
+function toDateTimeLocalValue(value: string | null | undefined): string {  // 後端時間 → <input type="datetime-local"> 的值
     return value ? value.slice(0, 16) : "";
 }
 
 function ProductSchedulePanel() {
     const [keywordInput, setKeywordInput] = useState("");
-    const [searchResults, setSearchResults] = useState([]);
+    const [searchResults, setSearchResults] = useState<Schema<"AdminProductListResponse">[]>([]);
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
-    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [selectedProduct, setSelectedProduct] = useState<Schema<"AdminProductDetailResponse"> | null>(null);
     const [loadingProduct, setLoadingProduct] = useState(false);
     const [scheduledOffAt, setScheduledOffAt] = useState("");
     const [saving, setSaving] = useState(false);
 
-    async function searchProducts(event) {
+    async function searchProducts(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         setSearching(true);
@@ -73,27 +75,27 @@ function ProductSchedulePanel() {
                 sort: "id,desc",
             });
 
-            const data = await adminRequest(
+            const data = await adminRequest<Schema<"PagedModelAdminProductListResponse">>(
                 `/api/admin/product/products?${params.toString()}`
             );
 
             setSearchResults(data.content || []);
         } catch (e) {
-            setSearchError(e.message);
+            setSearchError(errorMessage(e));
         } finally {
             setSearching(false);
         }
     }
 
-    async function selectProduct(productId) {
+    async function selectProduct(productId: number) {
         setLoadingProduct(true);
 
         try {
             const [product, schedule] = await Promise.all([
-                adminRequest(
+                adminRequest<Schema<"AdminProductDetailResponse">>(
                     `/api/admin/product/products/${productId}`
                 ),
-                adminRequest(
+                adminRequest<Schema<"ProductScheduledOffAtResponse">>(
                     `/api/admin/product/product-schedules/${productId}`
                 ),
             ]);
@@ -103,7 +105,7 @@ function ProductSchedulePanel() {
                 toDateTimeLocalValue(schedule.scheduledOffAt)
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setLoadingProduct(false);
         }
@@ -117,7 +119,7 @@ function ProductSchedulePanel() {
         setSaving(true);
 
         try {
-            const data = await adminRequest(
+            const data = await adminRequest<Schema<"ProductScheduledOffAtResponse">>(
                 `/api/admin/product/product-schedules/${selectedProduct.id}`,
                 {
                     method: "PATCH",
@@ -140,7 +142,7 @@ function ProductSchedulePanel() {
                     : "已清除預定下架時間"
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSaving(false);
         }

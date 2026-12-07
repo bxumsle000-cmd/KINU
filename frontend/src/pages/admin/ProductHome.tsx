@@ -1,22 +1,41 @@
 import {
     useEffect,
     useState,
+    type ChangeEvent,
+    type FormEvent,
+    type ReactNode,
 } from "react";
+import { errorMessage } from "../../js/api";
 import ProductBatchActionBar from "../../component/admin/product/ProductBatchActionBar";
 import ProductCreateModal from "../../component/admin/product/ProductCreateModal";
 import ProductEditModal from "../../component/admin/product/ProductEditModal";
 import { getAdminToken } from "../../js/admin";
 import { imgSrc, money } from "../../js/format";
 import { toast } from "../../js/toast";
+import type { Schema } from "../../types/schema";
+
+type Product = Schema<"AdminProductListResponse">;   // 商品列表的一筆
+type ProductStatus = Product["status"];             // 'ON_SALE' | 'OFF_SHELF'
+
+/** 桌機表格、手機卡片共用的 props */
+interface ProductListProps {
+    products: Product[];                             // 這一頁的商品
+    selectedIds: Set<number>;                        // 勾選的商品 id
+    updatingId: number | null;                       // 正在切換上下架的商品 id
+    batchProcessing: boolean;                        // 批次處理中
+    onToggleOne: (productId: number) => void;        // 勾選 / 取消一筆
+    onEdit: (productId: number) => void;             // 開編輯視窗
+    onToggleStatus: (product: Product) => void;      // 上架 ↔ 下架
+}
 
 const PAGE_SIZE = 20;
 
-const STATUS_LABELS = {
+const STATUS_LABELS: Record<string, string> = {
     ON_SALE: "上架中",
     OFF_SHELF: "已下架",
 };
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -41,10 +60,10 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status }: { status: string }) {
     const isOnSale = status === "ON_SALE";
 
     return (
@@ -70,7 +89,7 @@ function DesktopProductTable({
                                  onToggleAll,
                                  onEdit,
                                  onToggleStatus,
-                             }) {
+                             }: ProductListProps & { onToggleAll: () => void }) {
     const allSelected =
         products.length > 0 &&
         products.every(product =>
@@ -291,7 +310,7 @@ function MobileProductCards({
                                 onToggleOne,
                                 onEdit,
                                 onToggleStatus,
-                            }) {
+                            }: ProductListProps) {
     return (
         <div className="hidden flex-col gap-3 max-[760px]:flex">
             {products.map(product => {
@@ -437,8 +456,8 @@ function MobileProductCards({
     );
 }
 
-function ProductHome({ tabNavigation }) {
-    const [products, setProducts] = useState([]);
+function ProductHome({ tabNavigation }: { tabNavigation: ReactNode }) {
+    const [products, setProducts] = useState<Product[]>([]);
 
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
@@ -451,19 +470,19 @@ function ProductHome({ tabNavigation }) {
     const [status, setStatus] = useState("");
 
     const [selectedIds, setSelectedIds] =
-        useState(new Set());
+        useState(new Set<number>());
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [updatingId, setUpdatingId] =
-        useState(null);
+        useState<number | null>(null);
     const [batchProcessing, setBatchProcessing] =
         useState(false);
 
     const [creatingProduct, setCreatingProduct] =
         useState(false);
     const [editingProductId, setEditingProductId] =
-        useState(null);
+        useState<number | null>(null);
     const [refreshVersion, setRefreshVersion] =
         useState(0);
 
@@ -487,7 +506,7 @@ function ProductHome({ tabNavigation }) {
                     params.set("status", status);
                 }
 
-                const data = await adminRequest(
+                const data = await adminRequest<Schema<"PagedModelAdminProductListResponse">>(
                     `/api/admin/product/products?${params.toString()}`
                 );
 
@@ -501,7 +520,7 @@ function ProductHome({ tabNavigation }) {
                     data.page?.totalPages || 0
                 );
             } catch (e) {
-                setError(e.message);
+                setError(errorMessage(e));
             } finally {
                 setLoading(false);
             }
@@ -519,7 +538,7 @@ function ProductHome({ tabNavigation }) {
         setSelectedIds(new Set());
     }
 
-    function toggleOne(productId) {
+    function toggleOne(productId: number) {
         setSelectedIds(current => {
             const next = new Set(current);
 
@@ -557,14 +576,14 @@ function ProductHome({ tabNavigation }) {
         });
     }
 
-    function handleSearch(event) {
+    function handleSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         clearSelection();
         setPage(0);
         setKeyword(keywordInput.trim());
     }
 
-    function handleStatusChange(event) {
+    function handleStatusChange(event: ChangeEvent<HTMLSelectElement>) {
         clearSelection();
         setPage(0);
         setStatus(event.target.value);
@@ -578,17 +597,17 @@ function ProductHome({ tabNavigation }) {
         setPage(0);
     }
 
-    function changePage(nextPage) {
+    function changePage(nextPage: number) {
         clearSelection();
         setPage(nextPage);
     }
 
-    function openEditor(productId) {
+    function openEditor(productId: number) {
         clearSelection();
         setEditingProductId(productId);
     }
 
-    function handleProductCreated(product) {
+    function handleProductCreated(product: Schema<"AdminProductDetailResponse">) {
         setCreatingProduct(false);
         clearSelection();
 
@@ -608,7 +627,7 @@ function ProductHome({ tabNavigation }) {
         );
     }
 
-    async function updateProductStatus(product) {
+    async function updateProductStatus(product: Product) {
         const nextStatus =
             product.status === "ON_SALE"
                 ? "OFF_SHELF"
@@ -654,13 +673,13 @@ function ProductHome({ tabNavigation }) {
                 current => current + 1
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setUpdatingId(null);
         }
     }
 
-    async function updateBatchStatus(nextStatus) {
+    async function updateBatchStatus(nextStatus: ProductStatus) {
         if (selectedIds.size === 0) {
             toast("請先選擇商品", true);
             return;
@@ -708,7 +727,7 @@ function ProductHome({ tabNavigation }) {
                 current => current + 1
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setBatchProcessing(false);
         }

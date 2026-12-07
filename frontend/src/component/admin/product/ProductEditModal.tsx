@@ -1,7 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { errorMessage } from "../../../js/api";
 import { getAdminToken } from "../../../js/admin";
 import { money } from "../../../js/format";
 import { toast } from "../../../js/toast";
+import type { Schema } from "../../../types/schema";
+
+type ProductDetail = Schema<"AdminProductDetailResponse">;   // 商品完整資料（含所有 SKU）
+type Variant = ProductDetail["variants"][number];             // 一個 SKU（顏色 × 尺寸）
+
+/** 新增 SKU 表單的一列 */
+interface VariantRow {
+    size: string;    // 尺寸
+    stock: string;   // 初始庫存（直接存輸入框文字）
+}
 
 const EMPTY_FORM = {
     name: "",
@@ -12,14 +23,14 @@ const EMPTY_FORM = {
     newArrival: false,
 };
 
-function emptyVariantRow() {
+function emptyVariantRow(): VariantRow {
     return {
         size: "",
         stock: "0",
     };
 }
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -44,10 +55,10 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
-function imageSrc(url) {
+function imageSrc(url: string | null | undefined): string {
     if (!url) {
         return "";
     }
@@ -63,7 +74,7 @@ function imageSrc(url) {
     return "/" + url;
 }
 
-function createStockValues(product) {
+function createStockValues(product: ProductDetail | null): Record<number, string> {  // SKU id → 庫存輸入框的文字
     return Object.fromEntries(
         (product?.variants || []).map(variant => [
             variant.id,
@@ -76,17 +87,21 @@ function ProductEditModal({
                               productId,
                               onClose,
                               onSaved,
-                          }) {
-    const fileInputRef = useRef(null);
+                          }: {
+    productId: number;                            // 要編輯的商品 id
+    onClose: () => void;                          // 沒載入成功就關閉
+    onSaved: (product: ProductDetail) => void;    // 關閉時帶回最新的商品資料
+}) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const [product, setProduct] = useState(null);
-    const [categories, setCategories] = useState([]);
+    const [product, setProduct] = useState<ProductDetail | null>(null);
+    const [categories, setCategories] = useState<Schema<"AdminCategoryOptionResponse">[]>([]);
     const [form, setForm] = useState(EMPTY_FORM);
-    const [stockValues, setStockValues] = useState({});
+    const [stockValues, setStockValues] = useState<Record<number, string>>({});
 
     const [color, setColor] = useState("");
     const [colorCode, setColorCode] = useState("");
-    const [image, setImage] = useState(null);
+    const [image, setImage] = useState<File | null>(null);
     const [variantRows, setVariantRows] = useState([
         emptyVariantRow(),
     ]);
@@ -98,7 +113,7 @@ function ProductEditModal({
         useState(false);
     const [savingStock, setSavingStock] = useState(false);
     const [deletingVariantId, setDeletingVariantId] =
-        useState(null);
+        useState<number | null>(null);
 
     const busy =
         savingBasic ||
@@ -116,10 +131,10 @@ function ProductEditModal({
             try {
                 const [productData, categoryData] =
                     await Promise.all([
-                        adminRequest(
+                        adminRequest<ProductDetail>(
                             `/api/admin/product/products/${productId}`
                         ),
-                        adminRequest(
+                        adminRequest<Schema<"AdminCategoryOptionResponse">[]>(
                             "/api/admin/product/categories"
                         ),
                     ]);
@@ -132,7 +147,7 @@ function ProductEditModal({
                 setCategories(categoryData || []);
             } catch (e) {
                 if (active) {
-                    setError(e.message);
+                    setError(errorMessage(e));
                 }
             } finally {
                 if (active) {
@@ -148,7 +163,7 @@ function ProductEditModal({
         };
     }, [productId]);
 
-    function applyProduct(data) {
+    function applyProduct(data: ProductDetail) {
         setProduct(data);
 
         setForm({
@@ -168,13 +183,13 @@ function ProductEditModal({
         setStockValues(createStockValues(data));
     }
 
-    function updateField(event) {
+    function updateField(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
         const {
             name,
             value,
             type,
-            checked,
         } = event.target;
+        const checked = event.target instanceof HTMLInputElement && event.target.checked;  // 只有 input 有 checked
 
         setForm(current => ({
             ...current,
@@ -242,7 +257,7 @@ function ProductEditModal({
         setSavingBasic(true);
 
         try {
-            const updated = await adminRequest(
+            const updated = await adminRequest<ProductDetail>(
                 `/api/admin/product/products/${productId}`,
                 {
                     method: "PUT",
@@ -266,13 +281,13 @@ function ProductEditModal({
             applyProduct(updated);
             toast(`「${updated.name}」基本資料已更新`);
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSavingBasic(false);
         }
     }
 
-    function updateVariantRow(index, field, value) {
+    function updateVariantRow(index: number, field: keyof VariantRow, value: string) {
         setVariantRows(current =>
             current.map((row, rowIndex) =>
                 rowIndex === index
@@ -292,7 +307,7 @@ function ProductEditModal({
         ]);
     }
 
-    function removeVariantRow(index) {
+    function removeVariantRow(index: number) {
         if (variantRows.length === 1) {
             return;
         }
@@ -414,7 +429,7 @@ function ProductEditModal({
 
             formData.append("image", image);
 
-            const uploadResult = await adminRequest(
+            const uploadResult = await adminRequest<Schema<"AdminProductImageResponse">>(
                 `/api/admin/product/products/${productId}/images`,
                 {
                     method: "POST",
@@ -422,7 +437,7 @@ function ProductEditModal({
                 }
             );
 
-            const updated = await adminRequest(
+            const updated = await adminRequest<ProductDetail>(
                 `/api/admin/product/products/${productId}/variants`,
                 {
                     method: "POST",
@@ -448,13 +463,13 @@ function ProductEditModal({
                 `${normalizedColor}的 SKU 已新增`
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSavingVariants(false);
         }
     }
 
-    function updateStockValue(variantId, value) {
+    function updateStockValue(variantId: number, value: string) {
         setStockValues(current => ({
             ...current,
             [variantId]: value,
@@ -466,7 +481,7 @@ function ProductEditModal({
 
         for (
             const variant of
-        product.variants || []
+        product?.variants || []
             ) {
             const stock = Number(
                 stockValues[variant.id]
@@ -497,7 +512,7 @@ function ProductEditModal({
         setSavingStock(true);
 
         try {
-            const updated = await adminRequest(
+            const updated = await adminRequest<ProductDetail>(
                 `/api/admin/product/products/${productId}/stock`,
                 {
                     method: "PATCH",
@@ -514,14 +529,14 @@ function ProductEditModal({
             applyProduct(updated);
             toast(`「${updated.name}」庫存已更新`);
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSavingStock(false);
         }
     }
 
-    function variantDeleteReason(variant) {
-        if (product.status !== "OFF_SHELF") {
+    function variantDeleteReason(variant: Variant): string {
+        if (product?.status !== "OFF_SHELF") {
             return "請先將商品下架";
         }
 
@@ -532,7 +547,7 @@ function ProductEditModal({
         return "";
     }
 
-    async function deleteVariant(variant) {
+    async function deleteVariant(variant: Variant) {
         const reason = variantDeleteReason(variant);
 
         if (reason) {
@@ -559,7 +574,7 @@ function ProductEditModal({
                 }
             );
 
-            const updated = await adminRequest(
+            const updated = await adminRequest<ProductDetail>(
                 `/api/admin/product/products/${productId}`
             );
 
@@ -569,7 +584,7 @@ function ProductEditModal({
                 `${variant.color}／${variant.size} 已刪除`
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setDeletingVariantId(null);
         }
@@ -577,7 +592,7 @@ function ProductEditModal({
 
     const totalStock = Object.values(
         stockValues
-    ).reduce(
+    ).reduce<number>(
         (total, value) =>
             total +
             (
@@ -743,7 +758,7 @@ function ProductEditModal({
                                             name="description"
                                             value={form.description}
                                             onChange={updateField}
-                                            rows="6"
+                                            rows={6}
                                             className="resize-y border border-line bg-paper px-3 py-2.5 text-[13px] leading-6 outline-none focus:border-black"
                                         />
                                     </label>

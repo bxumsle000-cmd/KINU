@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { errorMessage } from "../../../js/api";
 import { getAdminToken } from "../../../js/admin";
 import { money } from "../../../js/format";
 import { toast } from "../../../js/toast";
+import type { Schema } from "../../../types/schema";
 
 const EMPTY_FORM = {
     productNumber: "",
@@ -13,7 +15,7 @@ const EMPTY_FORM = {
     newArrival: false,
 };
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const token = getAdminToken();
 
     const response = await fetch(path, {
@@ -41,14 +43,17 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
 function ProductCreateModal({
                                 onClose,
                                 onCreated,
-                            }) {
-    const [categories, setCategories] = useState([]);
+                            }: {
+    onClose: () => void;                                                  // 關閉視窗
+    onCreated: (product: Schema<"AdminProductDetailResponse">) => void;   // 建立成功，帶回新商品
+}) {
+    const [categories, setCategories] = useState<Schema<"AdminCategoryOptionResponse">[]>([]);
     const [form, setForm] = useState(EMPTY_FORM);
 
     const [loading, setLoading] = useState(true);
@@ -64,7 +69,7 @@ function ProductCreateModal({
 
             try {
                 const categoryData =
-                    await adminRequest(
+                    await adminRequest<Schema<"AdminCategoryOptionResponse">[]>(
                         "/api/admin/product/categories"
                     );
 
@@ -73,7 +78,7 @@ function ProductCreateModal({
                 }
             } catch (e) {
                 if (active) {
-                    setError(e.message);
+                    setError(errorMessage(e));
                 }
             } finally {
                 if (active) {
@@ -89,13 +94,13 @@ function ProductCreateModal({
         };
     }, []);
 
-    function updateField(event) {
+    function updateField(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
         const {
             name,
             value,
             type,
-            checked,
         } = event.target;
+        const checked = event.target instanceof HTMLInputElement && event.target.checked;  // 只有 input 有 checked
 
         let nextValue =
             type === "checkbox"
@@ -114,7 +119,7 @@ function ProductCreateModal({
         }));
     }
 
-    async function handleSubmit(event) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const productNumber =
@@ -179,7 +184,7 @@ function ProductCreateModal({
 
         try {
             const createdProduct =
-                await adminRequest(
+                await adminRequest<Schema<"AdminProductDetailResponse">>(
                     "/api/admin/product/products",
                     {
                         method: "POST",
@@ -207,7 +212,7 @@ function ProductCreateModal({
 
             onCreated(createdProduct);
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSaving(false);
         }
@@ -404,7 +409,7 @@ function ProductCreateModal({
                                         onChange={
                                             updateField
                                         }
-                                        rows="6"
+                                        rows={6}
                                         className="resize-y border border-line bg-paper px-3 py-2.5 text-[13px] leading-6 outline-none focus:border-black"
                                     />
                                 </label>

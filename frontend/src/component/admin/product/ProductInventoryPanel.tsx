@@ -1,10 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { errorMessage } from "../../../js/api";
 import { getAdminToken } from "../../../js/admin";
 import { toast } from "../../../js/toast";
+import type { Schema } from "../../../types/schema";
 
 const HISTORY_PAGE_SIZE = 10;
 
-async function adminRequest(path, options = {}) {
+type ProductDetail = Schema<"AdminProductDetailResponse">;   // 商品完整資料（含所有 SKU）
+/** 搜尋結果的一筆：只用到商品列表的這幾個欄位 */
+type SearchResult = Pick<Schema<"AdminProductListResponse">, "id" | "name" | "slug" | "totalStock">;
+
+/** 進貨單的一筆（一個 SKU） */
+interface ReceiptLine {
+    variantId: number;      // SKU id
+    skuCode: string;        // SKU 編號
+    productName: string;    // 商品名稱
+    productSlug: string;    // 商品 slug
+    color: string;          // 顏色
+    size: string;           // 尺寸
+    currentStock: number;   // 加入時的庫存
+    quantity: number;       // 進貨數量
+}
+
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -29,10 +47,10 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
-function formatDateTime(value) {
+function formatDateTime(value: string | null | undefined): string {
     if (!value) {
         return "";
     }
@@ -49,7 +67,7 @@ function formatDateTime(value) {
     );
 }
 
-function transactionTypeLabel(type) {
+function transactionTypeLabel(type: string): string {
     if (type === "RECEIVE") {
         return "進貨入庫";
     }
@@ -63,31 +81,33 @@ function transactionTypeLabel(type) {
 
 function ProductInventoryPanel({
                                    initialProductId = null,
-                               }) {
+                               }: {
+    initialProductId?: number | null;   // 從庫存警示點「進貨」帶過來的商品 id，一進來就自動選好
+}) {
     const [keywordInput, setKeywordInput] =
         useState("");
     const [searchResults, setSearchResults] =
-        useState([]);
+        useState<SearchResult[]>([]);
     const [searching, setSearching] =
         useState(false);
     const [searchError, setSearchError] =
         useState("");
 
     const [selectedProduct, setSelectedProduct] =
-        useState(null);
+        useState<ProductDetail | null>(null);
     const [loadingProduct, setLoadingProduct] =
         useState(false);
     const [quantities, setQuantities] =
-        useState({});
+        useState<Record<number, string>>({});   // SKU id → 進貨數量輸入框的文字
 
     const [receiptLines, setReceiptLines] =
-        useState([]);
+        useState<ReceiptLine[]>([]);
     const [note, setNote] = useState("");
     const [submitting, setSubmitting] =
         useState(false);
 
     const [transactions, setTransactions] =
-        useState([]);
+        useState<Schema<"InventoryTransactionResponse">[]>([]);
     const [historyPage, setHistoryPage] =
         useState(0);
     const [
@@ -121,7 +141,7 @@ function ProductInventoryPanel({
                     sort: "createdAt,desc",
                 });
 
-                const data = await adminRequest(
+                const data = await adminRequest<Schema<"PagedModelInventoryTransactionResponse">>(
                     `/api/admin/product/inventory/transactions?${params.toString()}`
                 );
 
@@ -138,7 +158,7 @@ function ProductInventoryPanel({
                 );
             } catch (e) {
                 if (!cancelled) {
-                    setHistoryError(e.message);
+                    setHistoryError(errorMessage(e));
                 }
             } finally {
                 if (!cancelled) {
@@ -171,7 +191,7 @@ function ProductInventoryPanel({
 
             try {
                 const product =
-                    await adminRequest(
+                    await adminRequest<ProductDetail>(
                         `/api/admin/product/products/${initialProductId}`
                     );
 
@@ -214,7 +234,7 @@ function ProductInventoryPanel({
                 );
             } catch (e) {
                 if (!cancelled) {
-                    toast(e.message, true);
+                    toast(errorMessage(e), true);
                 }
             } finally {
                 if (!cancelled) {
@@ -230,7 +250,7 @@ function ProductInventoryPanel({
         };
     }, [initialProductId]);
 
-    async function searchProducts(event) {
+    async function searchProducts(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const keyword =
@@ -250,7 +270,7 @@ function ProductInventoryPanel({
                     sort: "id,desc",
                 });
 
-            const data = await adminRequest(
+            const data = await adminRequest<Schema<"PagedModelAdminProductListResponse">>(
                 `/api/admin/product/products?${params.toString()}`
             );
 
@@ -258,18 +278,18 @@ function ProductInventoryPanel({
                 data.content || []
             );
         } catch (e) {
-            setSearchError(e.message);
+            setSearchError(errorMessage(e));
         } finally {
             setSearching(false);
         }
     }
 
-    async function selectProduct(productId) {
+    async function selectProduct(productId: number) {
         setLoadingProduct(true);
 
         try {
             const product =
-                await adminRequest(
+                await adminRequest<ProductDetail>(
                     `/api/admin/product/products/${productId}`
                 );
 
@@ -286,15 +306,15 @@ function ProductInventoryPanel({
                 )
             );
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setLoadingProduct(false);
         }
     }
 
     function updateQuantity(
-        variantId,
-        value
+        variantId: number,
+        value: string
     ) {
         setQuantities(current => ({
             ...current,
@@ -311,7 +331,7 @@ function ProductInventoryPanel({
             return;
         }
 
-        const newLines = [];
+        const newLines: ReceiptLine[] = [];
 
         for (
             const variant of
@@ -429,8 +449,8 @@ function ProductInventoryPanel({
     }
 
     function updateReceiptQuantity(
-        variantId,
-        value
+        variantId: number,
+        value: string
     ) {
         const quantity =
             Number(value);
@@ -454,7 +474,7 @@ function ProductInventoryPanel({
     }
 
     function removeReceiptLine(
-        variantId
+        variantId: number
     ) {
         setReceiptLines(current =>
             current.filter(
@@ -472,7 +492,7 @@ function ProductInventoryPanel({
 
         try {
             const updated =
-                await adminRequest(
+                await adminRequest<ProductDetail>(
                     `/api/admin/product/products/${selectedProduct.id}`
                 );
 
@@ -574,7 +594,7 @@ function ProductInventoryPanel({
 
             await reloadSelectedProduct();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setSubmitting(false);
         }

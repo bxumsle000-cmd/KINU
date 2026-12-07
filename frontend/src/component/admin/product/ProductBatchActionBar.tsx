@@ -8,7 +8,14 @@ function ProductBatchActionBar({
                                    onUnpublish,
                                    onClear,
                                    onCategoryMoved,
-                               }) {
+                               }: {
+    selectedIds: number[];          // 勾選的商品 id
+    processing: boolean;            // 批次處理中（按鈕鎖住）
+    onPublish: () => void;          // 批次上架
+    onUnpublish: () => void;        // 批次下架
+    onClear: () => void;            // 取消全部勾選
+    onCategoryMoved: () => void;    // 批次換分類完成
+}) {
     const [showCategoryModal, setShowCategoryModal] =
         useState(false);
 

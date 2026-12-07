@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../../../js/admin";
 import { imgSrc, money } from "../../../js/format";
+import { errorMessage } from "../../../js/api";
+import type { Schema } from "../../../types/schema";
+
+type TrendItem = Schema<"ProductSalesTrendResponse">;  // 一件商品的銷售趨勢
 
 const PERIOD_OPTIONS = [
     { days: 7, label: "最近 7 天" },
@@ -8,7 +12,8 @@ const PERIOD_OPTIONS = [
     { days: 90, label: "最近 90 天" }
 ];
 
-const TREND_STYLES = {
+const TREND_STYLES: Record<TrendItem["trend"], string> = {  // 趨勢 → 標籤顏色
+   
     NEW: "bg-[#e8f0e4] text-[#41603a]",
     UP: "bg-[#e8f0e4] text-[#41603a]",
     DOWN: "bg-[#f5e8e6] text-[#93483e]",
@@ -19,7 +24,7 @@ function ProductAnalyticsPanel() {
     const [days, setDays] = useState(30);
     const [refreshKey, setRefreshKey] = useState(0);
     // 查詢結果連同它對應的查詢條件一起存；條件換了但結果還沒回來時，items 就是 null（顯示載入中）
-    const [result, setResult] = useState({ key: null, items: null, error: "" });
+    const [result, setResult] = useState<{ key: string | null; items: TrendItem[] | null; error: string }>({ key: null, items: null, error: "" });
     const requestKey = `${days}|${refreshKey}`;
     const items = result.key === requestKey ? result.items : null;
     const error = result.key === requestKey ? result.error : "";
@@ -28,7 +33,7 @@ function ProductAnalyticsPanel() {
         const key = `${days}|${refreshKey}`;
         let ignore = false;
 
-        adminApi(
+        adminApi<TrendItem[]>(
             `/api/admin/product/analytics/trends?days=${days}&limit=20`
         )
             .then(data => {
@@ -38,7 +43,7 @@ function ProductAnalyticsPanel() {
             })
             .catch(requestError => {
                 if (!ignore) {
-                    setResult({ key, items: [], error: requestError.message });
+                    setResult({ key, items: [], error: errorMessage(requestError) });
                 }
             });
 
@@ -50,7 +55,7 @@ function ProductAnalyticsPanel() {
     /**
      * 將趨勢狀態轉成後台顯示文字。
      */
-    function getTrendText(item) {
+    function getTrendText(item: TrendItem): string {
         if (item.trend === "NEW") {
             return "新進榜";
         }

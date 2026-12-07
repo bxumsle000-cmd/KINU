@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "../../../js/api";
+import type { Schema } from "../../../types/schema";
 import { getAdminToken } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 
-async function adminRequest(path, options = {}) {
+async function adminRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {  // 呼叫後台 API，T 是回傳資料的型別
     const response = await fetch(path, {
         ...options,
         headers: {
@@ -25,15 +27,19 @@ async function adminRequest(path, options = {}) {
     }
 
     const text = await response.text();
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }
 
 function ProductBatchCategoryModal({
                                        productIds,
                                        onClose,
                                        onFinished,
-                                   }) {
-    const [categories, setCategories] = useState([]);
+                                   }: {
+    productIds: number[];       // 要換分類的商品 id
+    onClose: () => void;        // 關閉視窗
+    onFinished: () => void;     // 換分類成功
+}) {
+    const [categories, setCategories] = useState<Schema<"AdminCategoryOptionResponse">[]>([]);
     const [categoryId, setCategoryId] = useState("");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -42,13 +48,13 @@ function ProductBatchCategoryModal({
     useEffect(() => {
         async function loadCategories() {
             try {
-                const data = await adminRequest(
+                const data = await adminRequest<Schema<"AdminCategoryOptionResponse">[]>(
                     "/api/admin/product/categories"
                 );
 
                 setCategories(data || []);
             } catch (e) {
-                setError(e.message);
+                setError(errorMessage(e));
             } finally {
                 setLoading(false);
             }
@@ -99,7 +105,7 @@ function ProductBatchCategoryModal({
 
             onFinished();
         } catch (e) {
-            setError(e.message);
+            setError(errorMessage(e));
         } finally {
             setSaving(false);
         }
