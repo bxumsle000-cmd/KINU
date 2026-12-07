@@ -1,0 +1,8 @@
+{
+  // 根設定：分成「瀏覽器程式碼」和「Node 端設定檔（vite.config.ts）」兩份，各自用不同的環境檢查
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
