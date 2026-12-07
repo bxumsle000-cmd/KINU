@@ -1,4 +1,20 @@
 import { DEPARTMENTS, fmtDateTime } from "../../../js/admin";
+import type { Schema } from "../../../types/schema";
+
+type Staff = Schema<'StaffResponse'>;  // 一位員工
+
+/** 表格上的按鈕要開哪個視窗、對哪位員工 */
+export interface StaffModalRequest {
+    type: 'edit' | 'reset' | 'disable';  // 編輯姓名 / 重設密碼 / 停用
+    staff: Staff;
+}
+
+interface StaffTableProps {
+    staffList: Staff[];                                 // 這一頁的員工
+    myAccount: string | null;                           // 目前登入的帳號（自己那列不能停用）
+    onSetModal: (modal: StaffModalRequest) => void;     // 開視窗
+    onEnable: (staff: Staff) => void;                   // 啟用帳號
+}
 
 const smallButtonClass = "ml-2 border border-line px-2.5 py-1 text-[12px] hover:border-black";
 
@@ -6,7 +22,7 @@ const smallButtonClass = "ml-2 border border-line px-2.5 py-1 text-[12px] hover:
  * 員工表格<br>
  * staffList 是後端 Page 的 content；編輯、重設密碼、停用用 onSetModal 開頁面上對應的視窗，啟用直接呼叫 onEnable
  */
-function StaffTable({ staffList, myAccount, onSetModal, onEnable }) {
+function StaffTable({ staffList, myAccount, onSetModal, onEnable }: StaffTableProps) {
     return (
         // 寬度不夠時表格自己橫向捲動，不會撐破整頁
         <div className="overflow-x-auto border border-line bg-white">

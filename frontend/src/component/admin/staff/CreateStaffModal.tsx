@@ -1,25 +1,28 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { formText } from "../../../js/form";
+import { errorMessage } from "../../../js/api";
 import { DEPARTMENTS, adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 import Modal from "../shared/Modal";
 import TempPassword from "./TempPassword";
+import type { Schema } from "../../../types/schema";
 
 const inputClass = "border border-line bg-paper px-3 py-2.5 text-[14px] outline-none focus:border-black disabled:text-muted";
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 
 /** 新增員工：帳號、姓名、部門（單選）；成功後在同一個視窗顯示臨時密碼 */
-function CreateStaffModal({ onClose, reload }) {
+function CreateStaffModal({ onClose, reload }: { onClose: () => void; reload: () => void }) {
     const [department, setDepartment] = useState(DEPARTMENTS[0].key);
     const [loading, setLoading] = useState(false);
     // 建立成功後才有值：{ account: 帳號, tempPassword: 臨時密碼 }
-    const [result, setResult] = useState(null);
+    const [result, setResult] = useState<{ account: string; tempPassword: string } | null>(null);
 
-    async function handleSubmit(event) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const formData = new FormData(event.target);
-        const account = formData.get('account').trim();
-        const name = formData.get('name').trim();
+        const formData = new FormData(event.currentTarget);
+        const account = formText(formData, 'account').trim();
+        const name = formText(formData, 'name').trim();
         if (!account || !name) {
             toast('請填寫帳號和姓名', true);
             return;
@@ -27,11 +30,11 @@ function CreateStaffModal({ onClose, reload }) {
 
         setLoading(true);
         try {
-            const data = await adminApi('/api/admin/admin/staff', { method: 'POST', body: { account: account, name: name, department: department } });
+            const data = await adminApi<Schema<'TempPasswordResponse'>>('/api/admin/admin/staff', { method: 'POST', body: { account: account, name: name, department: department } });
             setResult({ account, tempPassword: data.tempPassword });
             reload();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setLoading(false);
         }

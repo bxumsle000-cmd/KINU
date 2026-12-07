@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { formText } from "../../js/form";
 import { useNavigate } from "react-router-dom";
 import { ADMIN_ACCOUNT_KEY, ADMIN_DEPT_KEY, ADMIN_NAME_KEY, ADMIN_TOKEN_KEY, DEPARTMENTS } from "../../js/admin";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
+import type { Schema } from "../../types/schema";
 
 // 測試用員工帳號（資料來自 db/migration 的 V1__init.sql），密碼都是 Test1234；只在開發模式（npm run dev）顯示在畫面上
 const TEST_ACCOUNTS = { PRODUCT: 'product01', ORDER: 'order01', CS: 'cs01', MKT: 'mkt01', ADMIN: 'sys01' };
@@ -15,13 +17,13 @@ function AdminLogin() {
     // 登入中先把按鈕鎖住，避免連按送出好幾次
     const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(event) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault(); // 不要讓表單真的送出、重新整理頁面
 
         // 送出時才從表單讀帳號密碼，不用每打一個字就存進 state
-        const formData = new FormData(event.target);
-        const trimmedAccount = formData.get('account').trim();
-        const password = formData.get('password');
+        const formData = new FormData(event.currentTarget);
+        const trimmedAccount = formText(formData, 'account').trim();
+        const password = formText(formData, 'password');
         if (!trimmedAccount || !password) {
             toast('請輸入帳號和密碼', true);
             return;
@@ -30,7 +32,7 @@ function AdminLogin() {
         setLoading(true);
         try {
             // 帳密錯、停用、部門不對，後端都會回 message，api() 會把它丟成 Error
-            const data = await api('/api/admin/auth/login', {
+            const data = await api<Schema<'StaffLoginResponse'>>('/api/admin/auth/login', {
                 method: 'POST',
                 body: { account: trimmedAccount, password: password, department: selectedDept },
             });
@@ -43,7 +45,7 @@ function AdminLogin() {
             // 進該部門首頁，例如 PRODUCT → /admin/product
             navigate('/admin/' + data.department.toLowerCase());
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
             setLoading(false);
         }
     }

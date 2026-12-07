@@ -1,8 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { errorMessage } from "../../../js/api";
 import { adminApi, fmtDateTime } from "../../../js/admin";
 import { imgSrc, money } from "../../../js/format";
+import type { Schema } from "../../../types/schema";
 
-const ORDER_STATUS_LABELS = {
+/**
+ * 訂單裡的一件商品（對應後端 AdminOrderDetailResponse.ItemResponse）。
+ * 手動定義的原因：後端另有一個同名的 InventoryTransactionResponse.ItemResponse，
+ * springdoc 用類別簡稱命名，兩個撞名後 api.d.ts 的 ItemResponse 變成庫存那一個，所以這裡不能用自動產生的。
+ */
+interface OrderItem {
+    productName: string;   // 商品名稱
+    color: string;         // 顏色
+    size: string;          // 尺寸
+    imageUrl: string;      // 商品圖
+    unitPrice: number;     // 下單當時的單價
+    qty: number;           // 數量
+    totalPrice: number;    // 單價 × 數量
+}
+
+/** 訂單完整內容；items 換成上面手動定義的 OrderItem */
+export type OrderDetail = Omit<Schema<"AdminOrderDetailResponse">, "items"> & { items: OrderItem[] };
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
     UNPAID: "未付款",
     PENDING: "訂單確認中",
     SHIPPED: "已出貨",
@@ -11,19 +31,19 @@ const ORDER_STATUS_LABELS = {
     CANCELLED: "已取消",
 };
 
-const SHIPPING_METHOD_LABELS = {
+const SHIPPING_METHOD_LABELS: Record<string, string> = {
     HOME: "宅配",
     CVS: "超商取貨",
 };
 
-const PAYMENT_METHOD_LABELS = {
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
     CREDIT: "信用卡",
     ATM: "ATM 轉帳",
     COD: "貨到付款",
 };
 
 /** 顯示一個欄位名稱與內容，訂單資料區共用。 */
-function InfoItem({ label, children, className = "" }) {
+function InfoItem({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
     return (
         <div className={className}>
             <div className="text-[10px] tracking-[.08em] text-muted">{label}</div>
@@ -38,8 +58,14 @@ function InfoItem({ label, children, className = "" }) {
  * 只有使用者點選清單的一筆訂單才呼叫詳細 API，
  * 避免列表載入時對每筆訂單都額外查詢商品明細。
  */
-function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
-    const [order, setOrder] = useState(null);
+interface OrderDetailModalProps {
+    orderId: number;                                         // 要看的訂單 id
+    onClose: () => void;                                     // 關閉視窗
+    onOrderUpdated?: (order: OrderDetail) => void;           // 出貨、取消等操作後通知清單更新
+}
+
+function OrderDetailModal({ orderId, onClose, onOrderUpdated }: OrderDetailModalProps) {
+    const [order, setOrder] = useState<OrderDetail | null>(null);
     const [error, setError] = useState("");
     const [shippingCarrier, setShippingCarrier] = useState("");
     const [trackingNumber, setTrackingNumber] = useState("");
@@ -55,7 +81,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
     useEffect(() => {
         let active = true;
 
-        adminApi(`/api/admin/order/orders/${orderId}`)
+        adminApi<OrderDetail>(`/api/admin/order/orders/${orderId}`)
             .then(data => {
                 if (!active) return;
                 setOrder(data);
@@ -64,7 +90,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
                 setTrackingNumber(data.trackingNumber ?? "");
             })
             .catch(e => {
-                if (active) setError(e.message);
+                if (active) setError(errorMessage(e));
             });
 
         return () => {
@@ -76,7 +102,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
      * 統一更新視窗與背景清單的訂單資料。
      * 出貨、取消、送達、取貨四種操作都會回傳最新訂單。
      */
-    function applyUpdatedOrder(updatedOrder) {
+    function applyUpdatedOrder(updatedOrder: OrderDetail) {
         setOrder(updatedOrder);
         setShippingCarrier(updatedOrder.shippingCarrier ?? "");
         setTrackingNumber(updatedOrder.trackingNumber ?? "");
@@ -87,7 +113,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
      * 送出物流商與追蹤碼，並由後端將訂單狀態改為 SHIPPED。
      * 成功後只更新畫面資料，不關閉視窗。
      */
-    async function handleShip(event) {
+    async function handleShip(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setShippingError("");
 
@@ -99,7 +125,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
         setIsShipping(true);
 
         try {
-            const updatedOrder = await adminApi(
+            const updatedOrder = await adminApi<OrderDetail>(
                 `/api/admin/order/orders/${orderId}/ship`,
                 {
                     method: "PATCH",
@@ -111,7 +137,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
             );
             applyUpdatedOrder(updatedOrder);
         } catch (e) {
-            setShippingError(e.message);
+            setShippingError(errorMessage(e));
         } finally {
             setIsShipping(false);
         }
@@ -132,13 +158,13 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
         setIsCancelling(true);
 
         try {
-            const updatedOrder = await adminApi(
+            const updatedOrder = await adminApi<OrderDetail>(
                 `/api/admin/order/orders/${orderId}/cancel`,
                 { method: "PATCH" }
             );
             applyUpdatedOrder(updatedOrder);
         } catch (e) {
-            setCancelError(e.message);
+            setCancelError(errorMessage(e));
         } finally {
             setIsCancelling(false);
         }
@@ -153,13 +179,13 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
         setIsDelivering(true);
 
         try {
-            const updatedOrder = await adminApi(
+            const updatedOrder = await adminApi<OrderDetail>(
                 `/api/admin/order/orders/${orderId}/deliver`,
                 { method: "PATCH" }
             );
             applyUpdatedOrder(updatedOrder);
         } catch (e) {
-            setDeliveryError(e.message);
+            setDeliveryError(errorMessage(e));
         } finally {
             setIsDelivering(false);
         }
@@ -174,13 +200,13 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
         setIsPickingUp(true);
 
         try {
-            const updatedOrder = await adminApi(
+            const updatedOrder = await adminApi<OrderDetail>(
                 `/api/admin/order/orders/${orderId}/pickup`,
                 { method: "PATCH" }
             );
             applyUpdatedOrder(updatedOrder);
         } catch (e) {
-            setPickupError(e.message);
+            setPickupError(errorMessage(e));
         } finally {
             setIsPickingUp(false);
         }
@@ -291,7 +317,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
                                                 value={shippingCarrier}
                                                 onChange={event => setShippingCarrier(event.target.value)}
                                                 placeholder="例如：黑貓宅急便"
-                                                maxLength="50"
+                                                maxLength={50}
                                                 className="mt-1.5 w-full border border-line bg-paper px-3 py-2.5 text-[13px] outline-none focus:border-black"
                                             />
                                         </label>
@@ -302,7 +328,7 @@ function OrderDetailModal({ orderId, onClose, onOrderUpdated }) {
                                                 value={trackingNumber}
                                                 onChange={event => setTrackingNumber(event.target.value)}
                                                 placeholder="請輸入物流提供的追蹤碼"
-                                                maxLength="100"
+                                                maxLength={100}
                                                 className="mt-1.5 w-full border border-line bg-paper px-3 py-2.5 text-[13px] outline-none focus:border-black"
                                             />
                                         </label>

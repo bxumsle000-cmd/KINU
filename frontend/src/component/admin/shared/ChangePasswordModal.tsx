@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { formText } from "../../../js/form";
+import { errorMessage } from "../../../js/api";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 import Modal from "./Modal";
@@ -8,14 +10,14 @@ const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] t
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 
 /** 改自己的密碼（AdminAuthService.changePassword） */
-function ChangePasswordModal({ onClose }) {
+function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(event) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const formData = new FormData(event.target);
-        const oldPassword = formData.get('oldPassword');
-        const newPassword = formData.get('newPassword');
+        const formData = new FormData(event.currentTarget);
+        const oldPassword = formText(formData, 'oldPassword');
+        const newPassword = formText(formData, 'newPassword');
         if (!oldPassword || !newPassword) {
             toast('請輸入舊密碼和新密碼', true);
             return;
@@ -25,7 +27,7 @@ function ChangePasswordModal({ onClose }) {
             toast('密碼長度需為 8～72 字', true);
             return;
         }
-        if (newPassword !== formData.get('confirmPassword')) {
+        if (newPassword !== formText(formData, 'confirmPassword')) {
             toast('兩次輸入的新密碼不一樣', true);
             return;
         }
@@ -36,7 +38,7 @@ function ChangePasswordModal({ onClose }) {
             toast('密碼已更新');
             onClose();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
             setLoading(false);
         }
     }

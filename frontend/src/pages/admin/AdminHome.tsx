@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "../../js/api";
 import { useNavigate } from "react-router-dom";
 import { MdAdd } from "react-icons/md";
 import { ADMIN_ACCOUNT_KEY, ADMIN_TOKEN_KEY, DEPARTMENTS, adminApi } from "../../js/admin";
@@ -10,6 +11,10 @@ import CreateStaffModal from "../../component/admin/staff/CreateStaffModal";
 import EditNameModal from "../../component/admin/staff/EditNameModal";
 import ResetPasswordModal from "../../component/admin/staff/ResetPasswordModal";
 import DisableModal from "../../component/admin/staff/DisableModal";
+import type { StaffModalRequest } from "../../component/admin/staff/StaffTable";
+import type { Schema } from "../../types/schema";
+
+type Staff = Schema<'StaffResponse'>;  // 一位員工
 
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -27,9 +32,9 @@ function AdminHome() {
     const [page, setPage] = useState(0);
 
     // 後端回的 Page：{ content: [...], page: { totalPages, totalElements, ... } }；null = 還沒載入完
-    const [staffList, setStaffList] = useState(null);
+    const [staffList, setStaffList] = useState<Schema<'PagedModelStaffResponse'> | null>(null);
     // 目前開著哪個視窗：{ type: 'create' | 'edit' | 'reset' | 'disable', staff: 被點的員工 }；null = 都沒開
-    const [modal, setModal] = useState(null);
+    const [modal, setModal] = useState<StaffModalRequest | { type: 'create' } | null>(null);
 
     // 新增、改名、停用、啟用成功後 +1，讓下面查列表的 useEffect 再跑一次
     const [reloadKey, setReloadKey] = useState(0);
@@ -40,14 +45,14 @@ function AdminHome() {
     }, [navigate]);
 
     useEffect(() => {
-        const params = new URLSearchParams({ page: page, size: 20 });
+        const params = new URLSearchParams({ page: String(page), size: '20' });  // URLSearchParams 的值要是字串
         if (keyword) params.set('keyword', keyword);
         if (department) params.set('department', department);
         if (status) params.set('status', status);
 
-        adminApi(`/api/admin/admin/staff?${params}`)
+        adminApi<Schema<'PagedModelStaffResponse'>>(`/api/admin/admin/staff?${params}`)
             .then(setStaffList)
-            .catch((e) => toast(e.message, true));
+            .catch((e) => toast(errorMessage(e), true));
     }, [keyword, department, status, page, reloadKey]);
 
     // 重新查一次員工列表（reloadKey 變了，上面的 useEffect 就會再跑）
@@ -56,13 +61,13 @@ function AdminHome() {
     }
 
     // 啟用不像停用會擋人登入，不用再確認，直接送出
-    async function enable(staff) {
+    async function enable(staff: Staff) {
         try {
             await adminApi(`/api/admin/admin/staff/${staff.account}/enable`, { method: 'PATCH' });
             toast(`${staff.account} 已啟用`);
             reload();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
@@ -99,7 +104,7 @@ function AdminHome() {
                     {/* 篩選列：換條件就回第一頁；搜尋框按 Enter 才搜尋，打字時不查 */}
                     <div className="mb-4 flex flex-wrap gap-3">
                         <input type="text" placeholder="搜尋帳號或姓名，按 Enter 搜尋"
-                               onKeyDown={(e) => { if (e.key === 'Enter') { setKeyword(e.target.value.trim()); setPage(0); } }}
+                               onKeyDown={(e) => { if (e.key === 'Enter') { setKeyword(e.currentTarget.value.trim()); setPage(0); } }}
                                className={`${filterClass} w-[220px] max-[760px]:w-full`}/>
                         <select value={department} onChange={(e) => { setDepartment(e.target.value); setPage(0); }} className={filterClass}>
                             <option value="">全部部門</option>

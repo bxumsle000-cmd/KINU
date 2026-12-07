@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "../../js/api";
 import { useNavigate } from "react-router-dom";
 import { ADMIN_TOKEN_KEY, adminApi, fmtDateTime } from "../../js/admin";
 import { toast } from "../../js/toast";
 import Pagination from "../../component/common/Pagination";
 import AdminHeader from "../../component/admin/shared/AdminHeader";
 import CsTicketDetailModal from "../../component/admin/cs/CsTicketDetailModal";
+import type { Schema } from "../../types/schema";
+
+type TicketPage = Schema<"PagedModelAdminSupportTicketListResponse">;  // 一頁客服單
 
 const filterClass = "border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-black";
 
-const TICKET_STATUS_LABELS = {
+const TICKET_STATUS_LABELS: Record<string, string> = {  // 後端 status → 中文
+   
     IN_PROGRESS: "處理中",
     RESOLVED: "已解決",
 };
 
-function statusClass(status) {
+function statusClass(status: string): string {
     if (status === "RESOLVED") {
         return "border-[#bad4c7] bg-[#f3faf6] text-[#32654b]";
     }
@@ -28,10 +33,10 @@ function CsHome() {
     const [keyword, setKeyword] = useState("");
     const [status, setStatus] = useState("");
     const [page, setPage] = useState(0);
-    const [ticketPage, setTicketPage] = useState(null);
+    const [ticketPage, setTicketPage] = useState<TicketPage | null>(null);
 
     // null 代表沒有開啟任何客服單詳細視窗。
-    const [selectedTicketId, setSelectedTicketId] = useState(null);
+    const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null);
 
     useEffect(() => {
         if (!localStorage.getItem(ADMIN_TOKEN_KEY)) {
@@ -48,9 +53,9 @@ function CsHome() {
         if (keyword) params.set("keyword", keyword);
         if (status) params.set("status", status);
 
-        adminApi(`/api/admin/cs/tickets?${params}`)
+        adminApi<TicketPage>(`/api/admin/cs/tickets?${params}`)
             .then(setTicketPage)
-            .catch(error => toast(error.message, true));
+            .catch(error => toast(errorMessage(error), true));
     }, [keyword, status, page]);
 
     function search() {
@@ -62,7 +67,7 @@ function CsHome() {
      * 詳細視窗儲存回覆或結案後，只替換清單中的那一筆。
      * 因此不必重新查詢整頁客服單，畫面也會立即顯示新狀態。
      */
-    function handleTicketUpdated(updatedTicket) {
+    function handleTicketUpdated(updatedTicket: Schema<"AdminSupportTicketDetailResponse">) {
         setTicketPage(currentPage => {
             if (!currentPage) return currentPage;
 

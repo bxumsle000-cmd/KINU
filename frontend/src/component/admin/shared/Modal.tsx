@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 /** 彈出視窗的外框：點灰色背景就關閉 */
-function Modal({ title, onClose, children }) {
+function Modal({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
     return (
         <div onClick={onClose} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4">
             {/* stopPropagation：點視窗裡面不要觸發外面的 onClose */}

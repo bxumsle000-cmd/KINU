@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { errorMessage } from "../../../js/api";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 import Modal from "../shared/Modal";
+import type { Schema } from "../../../types/schema";
 
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 
 /** 停用帳號：停用後員工馬上不能登入，所以先確認 */
-function DisableModal({ staff, onClose, reload }) {
+function DisableModal({ staff, onClose, reload }: { staff: Schema<'StaffResponse'>; onClose: () => void; reload: () => void }) {
     const [loading, setLoading] = useState(false);
 
     async function handleConfirm() {
@@ -17,7 +19,7 @@ function DisableModal({ staff, onClose, reload }) {
             reload();
             onClose();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
             setLoading(false);
         }
     }

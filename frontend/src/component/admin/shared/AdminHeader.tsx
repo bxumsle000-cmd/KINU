@@ -15,13 +15,13 @@ function AdminHeader() {
 
     const [open, setOpen] = useState(false);
     const [showPasswordModal, setShowPasswordModal] = useState(false);
-    const menuRef = useRef(null);
+    const menuRef = useRef<HTMLDivElement>(null);
 
     // 選單打開時，點選單外面任何地方就關起來
     useEffect(() => {
         if (!open) return;
-        function handleClick(e) {
-            if (!menuRef.current.contains(e.target)) setOpen(false);
+        function handleClick(e: MouseEvent) {
+            if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
         }
         document.addEventListener('mousedown', handleClick);
         return () => document.removeEventListener('mousedown', handleClick);

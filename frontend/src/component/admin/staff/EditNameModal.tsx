@@ -1,19 +1,22 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { formText } from "../../../js/form";
+import { errorMessage } from "../../../js/api";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 import Modal from "../shared/Modal";
+import type { Schema } from "../../../types/schema";
 
 const inputClass = "border border-line bg-paper px-3 py-2.5 text-[14px] outline-none focus:border-black disabled:text-muted";
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 
 /** 編輯員工：只能改姓名 */
-function EditNameModal({ staff, onClose, reload }) {
+function EditNameModal({ staff, onClose, reload }: { staff: Schema<'StaffResponse'>; onClose: () => void; reload: () => void }) {
     const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(event) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const name = new FormData(event.target).get('name').trim();
+        const name = formText(new FormData(event.currentTarget), 'name').trim();
         if (!name) {
             toast('請輸入姓名', true);
             return;
@@ -26,7 +29,7 @@ function EditNameModal({ staff, onClose, reload }) {
             reload();
             onClose();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
             setLoading(false);
         }
     }

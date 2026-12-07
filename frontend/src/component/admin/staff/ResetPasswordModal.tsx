@@ -1,24 +1,26 @@
 import { useState } from "react";
+import { errorMessage } from "../../../js/api";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
 import Modal from "../shared/Modal";
 import TempPassword from "./TempPassword";
+import type { Schema } from "../../../types/schema";
 
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 
 /** 重設密碼：先確認，確認後在同一個視窗顯示新密碼 */
-function ResetPasswordModal({ staff, onClose }) {
+function ResetPasswordModal({ staff, onClose }: { staff: Schema<'StaffResponse'>; onClose: () => void }) {
     const [loading, setLoading] = useState(false);
-    const [tempPassword, setTempPassword] = useState(null);
+    const [tempPassword, setTempPassword] = useState<string | null>(null);
 
     async function handleConfirm() {
         setLoading(true);
         try {
-            const data = await adminApi(`/api/admin/admin/staff/${staff.account}/reset-password`, { method: 'POST' });
+            const data = await adminApi<Schema<'TempPasswordResponse'>>(`/api/admin/admin/staff/${staff.account}/reset-password`, { method: 'POST' });
             setTempPassword(data.tempPassword);
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         } finally {
             setLoading(false);
         }

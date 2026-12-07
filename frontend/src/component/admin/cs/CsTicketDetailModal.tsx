@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { adminApi, fmtDateTime } from "../../../js/admin";
+import { errorMessage } from "../../../js/api";
+import type { Schema } from "../../../types/schema";
 
-const TICKET_STATUS_LABELS = {
+type TicketDetail = Schema<"AdminSupportTicketDetailResponse">;  // 客服單完整內容
+
+const TICKET_STATUS_LABELS: Record<string, string> = {  // 後端 status → 中文
+   
     IN_PROGRESS: "處理中",
     RESOLVED: "已解決",
 };
 
 /** 顯示客服單的欄位名稱與內容。 */
-function InfoItem({ label, children, className = "" }) {
+function InfoItem({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
     return (
         <div className={className}>
             <div className="text-[10px] tracking-[.08em] text-muted">{label}</div>
@@ -22,8 +27,14 @@ function InfoItem({ label, children, className = "" }) {
  * 只有點選單筆客服單時才取得問題全文，
  * 並讓客服可選擇「儲存回覆」或「儲存回覆並結案」。
  */
-function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
-    const [ticket, setTicket] = useState(null);
+interface CsTicketDetailModalProps {
+    ticketId: number;                                        // 要看的客服單 id
+    onClose: () => void;                                     // 關閉視窗
+    onTicketUpdated?: (ticket: TicketDetail) => void;        // 回覆 / 結案後通知清單更新
+}
+
+function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }: CsTicketDetailModalProps) {
+    const [ticket, setTicket] = useState<TicketDetail | null>(null);
     const [replyText, setReplyText] = useState("");
     const [error, setError] = useState("");
     const [replyError, setReplyError] = useState("");
@@ -32,7 +43,7 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
     useEffect(() => {
         let active = true;
 
-        adminApi(`/api/admin/cs/tickets/${ticketId}`)
+        adminApi<TicketDetail>(`/api/admin/cs/tickets/${ticketId}`)
             .then(data => {
                 if (!active) return;
 
@@ -41,7 +52,7 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
                 setReplyText(data.reply ?? "");
             })
             .catch(e => {
-                if (active) setError(e.message);
+                if (active) setError(errorMessage(e));
             });
 
         return () => {
@@ -55,7 +66,7 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
      * resolve 為 true 時直接結案；
      * false 則案件維持處理中，或將已結案案件重新開啟。
      */
-    async function saveReply(resolve) {
+    async function saveReply(resolve: boolean) {
         setReplyError("");
 
         if (!replyText.trim()) {
@@ -66,7 +77,7 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
         setIsSaving(true);
 
         try {
-            const updatedTicket = await adminApi(
+            const updatedTicket = await adminApi<TicketDetail>(
                 `/api/admin/cs/tickets/${ticketId}/reply`,
                 {
                     method: "PATCH",
@@ -82,7 +93,7 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
             // 通知客服單清單同步更新狀態與回覆時間。
             onTicketUpdated?.(updatedTicket);
         } catch (e) {
-            setReplyError(e.message);
+            setReplyError(errorMessage(e));
         } finally {
             setIsSaving(false);
         }
@@ -186,8 +197,8 @@ function CsTicketDetailModal({ ticketId, onClose, onTicketUpdated }) {
                             <textarea
                                 value={replyText}
                                 onChange={event => setReplyText(event.target.value)}
-                                maxLength="2000"
-                                rows="8"
+                                maxLength={2000}
+                                rows={8}
                                 placeholder="請輸入提供給會員的回覆內容"
                                 className="w-full resize-y border border-line bg-paper px-3 py-3 text-[13px] leading-[1.7] outline-none focus:border-black"
                             />

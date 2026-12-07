@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "../../js/api";
 import { useNavigate } from "react-router-dom";
 import { ADMIN_TOKEN_KEY, adminApi, fmtDateTime } from "../../js/admin";
 import { toast } from "../../js/toast";
 import Pagination from "../../component/common/Pagination";
 import AdminHeader from "../../component/admin/shared/AdminHeader";
-import OrderDetailModal from "../../component/admin/order/OrderDetailModal";
+import OrderDetailModal, { type OrderDetail } from "../../component/admin/order/OrderDetailModal";
+import type { Schema } from "../../types/schema";
+
+type OrderPage = Schema<"PagedModelAdminOrderListResponse">;  // 一頁訂單
 
 const filterClass = "border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-black";
 
-const ORDER_STATUS_LABELS = {
+const ORDER_STATUS_LABELS: Record<string, string> = {  // 後端 status → 中文
+   
     UNPAID: "未付款",
     PENDING: "訂單確認中",
     SHIPPED: "已出貨",
@@ -17,18 +22,20 @@ const ORDER_STATUS_LABELS = {
     CANCELLED: "已取消",
 };
 
-const SHIPPING_METHOD_LABELS = {
+const SHIPPING_METHOD_LABELS: Record<string, string> = {  // 配送方式 → 中文
+   
     HOME: "宅配",
     CVS: "超商取貨",
 };
 
-const PAYMENT_METHOD_LABELS = {
+const PAYMENT_METHOD_LABELS: Record<string, string> = {  // 付款方式 → 中文
+   
     CREDIT: "信用卡",
     ATM: "ATM 轉帳",
     COD: "貨到付款",
 };
 
-function statusClass(status) {
+function statusClass(status: string): string {
     if (status === "CANCELLED") {
         return "border-[#d8b8b1] bg-[#fff5f3] text-[#9a3f30]";
     }
@@ -44,7 +51,7 @@ function statusClass(status) {
     return "border-line bg-paper text-[#4d4945]";
 }
 
-function money(value) {
+function money(value: number | null | undefined): string {
     return new Intl.NumberFormat("zh-TW").format(value ?? 0);
 }
 
@@ -56,10 +63,10 @@ function OrderHome() {
     const [status, setStatus] = useState("");
     const [shippingMethod, setShippingMethod] = useState("");
     const [page, setPage] = useState(0);
-    const [orderPage, setOrderPage] = useState(null);
+    const [orderPage, setOrderPage] = useState<OrderPage | null>(null);
 
     // null 代表沒有開啟任何訂單詳細視窗。
-    const [selectedOrderId, setSelectedOrderId] = useState(null);
+    const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
     useEffect(() => {
         if (!localStorage.getItem(ADMIN_TOKEN_KEY)) {
@@ -77,9 +84,9 @@ function OrderHome() {
         if (status) params.set("status", status);
         if (shippingMethod) params.set("shippingMethod", shippingMethod);
 
-        adminApi(`/api/admin/order/orders?${params}`)
+        adminApi<OrderPage>(`/api/admin/order/orders?${params}`)
             .then(setOrderPage)
-            .catch((error) => toast(error.message, true));
+            .catch((error) => toast(errorMessage(error), true));
     }, [keyword, status, shippingMethod, page]);
 
     function search() {
@@ -91,7 +98,7 @@ function OrderHome() {
      * 詳細視窗更新訂單後，只替換清單中對應的那筆資料。
      * 出貨與送達都使用這個函式，因此不必重新查整頁訂單。
      */
-    function handleOrderUpdated(updatedOrder) {
+    function handleOrderUpdated(updatedOrder: OrderDetail) {
         setOrderPage(currentPage => {
             if (!currentPage) return currentPage;
 
