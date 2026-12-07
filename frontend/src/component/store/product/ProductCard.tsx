@@ -2,12 +2,19 @@ import { money, imgSrc } from "../../../js/format";
 import { CiHeart } from "react-icons/ci";
 import { IoHeart } from "react-icons/io5";
 import { Link } from "react-router-dom";
+import type { Schema } from "../../../types/schema";
 
 /**
  * 商品卡片：product 是商品列表 API 回傳的一筆資料。
  * liked 表示是否已收藏；toggleLike 是按愛心時執行的功能。
  */
-function ProductCard({ product, liked, toggleLike }) {
+interface ProductCardProps {
+    product: Schema<'ProductCardResponse'>;  // 商品列表 API 的一筆
+    liked: boolean;                          // 是否已收藏
+    toggleLike: (slug: string) => void;      // 按愛心：收藏 / 取消收藏
+}
+
+function ProductCard({ product, liked, toggleLike }: ProductCardProps) {
     // 有原價而且比售價高，就顯示成特價
     const onSaleNow =
         product.origPrice &&

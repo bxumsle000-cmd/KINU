@@ -1,11 +1,20 @@
 import { Link } from "react-router-dom";
 import { money, imgSrc } from "../../js/format";
+import type { Schema } from "../../types/schema";
+
+type Item = Schema<'CartItemResponse'>;  // 購物車的一筆
 
 /**
  * 購物車的一筆：item 是 /api/cart 回來的一筆
  * changeQty(item, 新數量)、remove(item) 是按鈕要做的事
  */
-function CartItem({ item, changeQty, remove }) {
+interface CartItemProps {
+    item: Item;                                     // 這一筆購物車資料
+    changeQty: (item: Item, qty: number) => void;   // 改數量
+    remove: (item: Item) => void;                   // 移除
+}
+
+function CartItem({ item, changeQty, remove }: CartItemProps) {
     // 下架商品不連到商品頁（商品頁會 404）
     const image = (
         <img src={imgSrc(item.imageUrl)} alt={item.name}

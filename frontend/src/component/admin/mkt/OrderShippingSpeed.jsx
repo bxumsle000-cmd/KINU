@@ -1,4 +1,4 @@
-import SalesBarChart from "./SalesBarChart.jsx";
+import SalesBarChart from "./SalesBarChart";
 
 /**
  * 出貨速度（訂單成立 → 出貨的天數分布）、配送天數（宅配、超商各段平均幾天）

@@ -1,4 +1,4 @@
-import SalesBarChart from "./SalesBarChart.jsx";
+import SalesBarChart from "./SalesBarChart";
 
 /**
  * 商品銷售的主分類、副分類銷售額圖，點長條可以篩選

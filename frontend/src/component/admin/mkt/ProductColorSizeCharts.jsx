@@ -1,6 +1,6 @@
 import { useState } from "react";
-import SalesBarChart from "./SalesBarChart.jsx";
-import ToggleButtons from "./ToggleButtons.jsx";
+import SalesBarChart from "./SalesBarChart";
+import ToggleButtons from "./ToggleButtons";
 
 /**
  * 依顏色、依尺寸的銷售件數圖

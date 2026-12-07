@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { adminApi } from "../../../js/admin";
 import { imgSrc } from "../../../js/format";
 import { toast } from "../../../js/toast";
-import Pagination from "../../common/Pagination.jsx";
-import ToggleButtons from "./ToggleButtons.jsx";
+import Pagination from "../../common/Pagination";
+import ToggleButtons from "./ToggleButtons";
 
 const RANK_OPTIONS = [
     { key: 'hot',  name: '熱銷' },

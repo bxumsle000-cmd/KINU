@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import ToggleButtons from "./ToggleButtons.jsx";
-import SalesFilterBar from "./SalesFilterBar.jsx";
-import SalesStatCards from "./SalesStatCards.jsx";
-import SalesBarChart from "./SalesBarChart.jsx";
-import OrderShippingSpeed from "./OrderShippingSpeed.jsx";
-import OrderCancelTable from "./OrderCancelTable.jsx";
+import ToggleButtons from "./ToggleButtons";
+import SalesFilterBar from "./SalesFilterBar";
+import SalesStatCards from "./SalesStatCards";
+import SalesBarChart from "./SalesBarChart";
+import OrderShippingSpeed from "./OrderShippingSpeed";
+import OrderCancelTable from "./OrderCancelTable";
 
 /** 長條旁邊的字：「12 筆（34.5%）」 */
 function countTextList(countList) {

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import ToggleButtons from "./ToggleButtons.jsx";
-import SalesStatCards from "./SalesStatCards.jsx";
-import CouponPerformanceTable from "./CouponPerformanceTable.jsx";
-import CouponCompareTable from "./CouponCompareTable.jsx";
+import ToggleButtons from "./ToggleButtons";
+import SalesStatCards from "./SalesStatCards";
+import CouponPerformanceTable from "./CouponPerformanceTable";
+import CouponCompareTable from "./CouponCompareTable";
 
 /** NT$ 1,234；null 顯示 — */
 function moneyText(n) {

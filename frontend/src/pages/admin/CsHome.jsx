@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ADMIN_TOKEN_KEY, adminApi, fmtDateTime } from "../../js/admin";
 import { toast } from "../../js/toast";
-import Pagination from "../../component/common/Pagination.jsx";
-import AdminHeader from "../../component/admin/shared/AdminHeader.jsx";
-import CsTicketDetailModal from "../../component/admin/cs/CsTicketDetailModal.jsx";
+import Pagination from "../../component/common/Pagination";
+import AdminHeader from "../../component/admin/shared/AdminHeader";
+import CsTicketDetailModal from "../../component/admin/cs/CsTicketDetailModal";
 
 const filterClass = "border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-black";
 

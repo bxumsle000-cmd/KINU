@@ -1,6 +1,6 @@
 import { COUPON_SOURCES, MEMBER_COUPON_STATUSES, fmtDateTime } from "../../../js/admin";
 import { money } from "../../../js/format";
-import Pagination from "../../common/Pagination.jsx";
+import Pagination from "../../common/Pagination";
 
 /**
  * 發券紀錄表格：每一列是會員拿到的一張券<br>

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import SalesKpiCards from "./SalesKpiCards.jsx";
-import RevenueChart from "./RevenueChart.jsx";
-import SalesExportForm from "./SalesExportForm.jsx";
-import ToggleButtons from "./ToggleButtons.jsx";
+import SalesKpiCards from "./SalesKpiCards";
+import RevenueChart from "./RevenueChart";
+import SalesExportForm from "./SalesExportForm";
+import ToggleButtons from "./ToggleButtons";
 
 /**
  * 營收總覽子頁面：期間按鈕、指標卡片、營業額趨勢圖、匯出 Excel<br>

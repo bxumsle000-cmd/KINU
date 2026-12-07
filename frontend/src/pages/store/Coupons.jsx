@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { api } from "../../js/api";
 import { toast } from "../../js/toast";
-import CouponCard from "../../component/store/CouponCard.jsx";
+import CouponCard from "../../component/store/CouponCard";
 
 // 分頁籤：value 對應後端回來的 status
 const TABS = [

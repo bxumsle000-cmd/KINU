@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
+import type { Schema } from "../../../types/schema";
 
 /** 下一層分類按鈕：items 是 /api/categories/{code} 回來的 children */
-function SubCategories({ children }) {
+function SubCategories({ children }: { children: Schema<'CategoryResponse'>[] }) {
     // 最底層分類沒有下一層，不顯示
     if (children.length === 0) return null;
 

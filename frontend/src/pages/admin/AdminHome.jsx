@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { MdAdd } from "react-icons/md";
 import { ADMIN_ACCOUNT_KEY, ADMIN_TOKEN_KEY, DEPARTMENTS, adminApi } from "../../js/admin";
 import { toast } from "../../js/toast";
-import Pagination from "../../component/common/Pagination.jsx";
-import AdminHeader from "../../component/admin/shared/AdminHeader.jsx";
-import StaffTable from "../../component/admin/staff/StaffTable.jsx";
-import CreateStaffModal from "../../component/admin/staff/CreateStaffModal.jsx";
-import EditNameModal from "../../component/admin/staff/EditNameModal.jsx";
-import ResetPasswordModal from "../../component/admin/staff/ResetPasswordModal.jsx";
-import DisableModal from "../../component/admin/staff/DisableModal.jsx";
+import Pagination from "../../component/common/Pagination";
+import AdminHeader from "../../component/admin/shared/AdminHeader";
+import StaffTable from "../../component/admin/staff/StaffTable";
+import CreateStaffModal from "../../component/admin/staff/CreateStaffModal";
+import EditNameModal from "../../component/admin/staff/EditNameModal";
+import ResetPasswordModal from "../../component/admin/staff/ResetPasswordModal";
+import DisableModal from "../../component/admin/staff/DisableModal";
 
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 

@@ -2,9 +2,9 @@ import {
     useEffect,
     useState,
 } from "react";
-import ProductBatchActionBar from "../../component/admin/product/ProductBatchActionBar.jsx";
-import ProductCreateModal from "../../component/admin/product/ProductCreateModal.jsx";
-import ProductEditModal from "../../component/admin/product/ProductEditModal.jsx";
+import ProductBatchActionBar from "../../component/admin/product/ProductBatchActionBar";
+import ProductCreateModal from "../../component/admin/product/ProductCreateModal";
+import ProductEditModal from "../../component/admin/product/ProductEditModal";
 import { getAdminToken } from "../../js/admin";
 import { imgSrc, money } from "../../js/format";
 import { toast } from "../../js/toast";

@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
 import { api } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider.jsx";
-import WishListCard from "../../component/store/WishListCard.jsx";
+import { CountContext } from "../../component/store/CountProvider";
+import WishListCard from "../../component/store/WishListCard";
 
 function Wishlist(){
     // 取消收藏成功後通知 Header 更新數字

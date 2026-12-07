@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import Modal from "../shared/Modal.jsx";
-import TempPassword from "./TempPassword.jsx";
+import Modal from "../shared/Modal";
+import TempPassword from "./TempPassword";
 
 const blackButtonClass = "border border-black bg-black px-4 py-2.5 text-[12px] tracking-[.12em] text-white transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40";
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";

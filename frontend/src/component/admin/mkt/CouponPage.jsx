@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import CouponTable from "./CouponTable.jsx";
-import CouponCreateModal from "./CouponCreateModal.jsx";
-import CouponEditModal from "./CouponEditModal.jsx";
+import CouponTable from "./CouponTable";
+import CouponCreateModal from "./CouponCreateModal";
+import CouponEditModal from "./CouponEditModal";
 
 /** 折價券子頁面：新增按鈕、折價券表格 */
 function CouponPage() {

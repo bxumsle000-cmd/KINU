@@ -1,11 +1,26 @@
 import { useState } from "react";
 import { sortSizes } from "../../../js/format";
+import type { Schema } from "../../../types/schema";
+
+/** 目前選了哪些篩選條件（由 Category 頁保管） */
+export interface SelectedFilters {
+    colors: string[];   // 選了的顏色
+    sizes: string[];    // 選了的尺寸
+    minPrice: string;   // 最低價，"" = 不限（直接存輸入框的文字）
+    maxPrice: string;   // 最高價，"" = 不限
+}
+
+interface FiltersProps {
+    filters: Schema<'FilterOptionsResponse'>;                  // 這個分類有哪些顏色、尺寸可選
+    selectedFilters: SelectedFilters;
+    setSelectedFilters: (filters: SelectedFilters) => void;
+}
 
 /**
  * 篩選選項：filters 是 /api/categories/{code}/filters 回來的 { colors, sizes }<br>
  * selectedFilters 是目前選了哪些 { colors, sizes, minPrice, maxPrice }，由 Category 保管
  */
-function Filters({ filters, selectedFilters, setSelectedFilters }) {
+function Filters({ filters, selectedFilters, setSelectedFilters }: FiltersProps) {
     const filterButtonClass = "inline-flex h-8 items-center border px-3.5 text-[11px] tracking-[.05em] whitespace-nowrap transition hover:border-black";
     // 已選的按鈕黑底白字，未選的淺框
     const selectedButtonClass = `${filterButtonClass} border-black bg-black text-white`;
@@ -19,7 +34,7 @@ function Filters({ filters, selectedFilters, setSelectedFilters }) {
     const [maxPrice, setMaxPrice] = useState(selectedFilters.maxPrice);
 
     /** 點一下加入、再點一下移除；filterType 是 "colors" 或 "sizes"，option 是被點的那個顏色或尺寸 */
-    function toggle(filterType, option) {
+    function toggle(filterType: 'colors' | 'sizes', option: string) {
         const selectedList = selectedFilters[filterType];
         const updateSelectedList = selectedList.includes(option)
             ? selectedList.filter((selected) => selected !== option)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { COUPON_SOURCES, MEMBER_COUPON_STATUSES, adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import RecordTable from "./RecordTable.jsx";
+import RecordTable from "./RecordTable";
 
 const filterClass = "border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-black";
 

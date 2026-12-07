@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import ToggleButtons from "./ToggleButtons.jsx";
-import SalesFilterBar from "./SalesFilterBar.jsx";
-import SalesStatCards from "./SalesStatCards.jsx";
-import MemberBuyerTypeTable from "./MemberBuyerTypeTable.jsx";
-import MemberGenderAgeCharts from "./MemberGenderAgeCharts.jsx";
-import MemberTopList from "./MemberTopList.jsx";
-import MemberSignupChart from "./MemberSignupChart.jsx";
+import ToggleButtons from "./ToggleButtons";
+import SalesFilterBar from "./SalesFilterBar";
+import SalesStatCards from "./SalesStatCards";
+import MemberBuyerTypeTable from "./MemberBuyerTypeTable";
+import MemberGenderAgeCharts from "./MemberGenderAgeCharts";
+import MemberTopList from "./MemberTopList";
+import MemberSignupChart from "./MemberSignupChart";
 
 /**
  * 會員與顧客子頁面：期間按鈕、篩選列、指標卡片、新客與回購客、性別與年齡層、消費 Top 10、每月新註冊會員數<br>

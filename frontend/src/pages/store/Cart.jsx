@@ -5,8 +5,8 @@ import { api } from "../../js/api";
 import { toast } from "../../js/toast";
 import { money, fmtDate } from "../../js/format";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout";
-import { CountContext } from "../../component/store/CountProvider.jsx";
-import CartItem from "../../component/store/CartItem.jsx";
+import { CountContext } from "../../component/store/CountProvider";
+import CartItem from "../../component/store/CartItem";
 
 function Cart() {
     // 改數量、移除成功後通知 Header 更新數字

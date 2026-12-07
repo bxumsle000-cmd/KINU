@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { imgSrc } from "../../../js/format";
+import type { Schema } from "../../../types/schema";
 
 /**
  * 手機版分類選單：menu 是 Header 抓好的 /api/categories 整棵分類樹
@@ -8,9 +9,9 @@ import { imgSrc } from "../../../js/format";
  * 點了任何連結就呼叫 closeMenu，讓 Header 把選單收起來
  * 電腦版（761px 以上）隱藏，避免拉寬視窗時殘留在畫面上
  */
-function MobileMenu({ menu, closeMenu }) {
+function MobileMenu({ menu, closeMenu }: { menu: Schema<'CategoryResponse'>[]; closeMenu: () => void }) {
     // 目前選到哪個第 1 層分類的 code，null 代表還沒選，預設顯示第一個
-    const [selectedCode, setSelectedCode] = useState(null);
+    const [selectedCode, setSelectedCode] = useState<string | null>(null);
     const selectedTop = menu.find((top) => top.code === selectedCode) ?? menu[0];
 
     if (!selectedTop) return null;

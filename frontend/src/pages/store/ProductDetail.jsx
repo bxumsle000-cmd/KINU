@@ -8,8 +8,8 @@ import { getToken } from "../../js/auth";
 import { toast } from "../../js/toast";
 import { money, imgSrc } from "../../js/format";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout";
-import { CountContext } from "../../component/store/CountProvider.jsx";
-import Accordion from "../../component/store/product/Accordion.jsx";
+import { CountContext } from "../../component/store/CountProvider";
+import Accordion from "../../component/store/product/Accordion";
 
 function ProductDetail() {
     const slug = useParams().slug;

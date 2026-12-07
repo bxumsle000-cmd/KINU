@@ -1,5 +1,5 @@
 import { fmtDate } from "../../../js/admin";
-import SalesBarChart from "./SalesBarChart.jsx";
+import SalesBarChart from "./SalesBarChart";
 
 /**
  * 每月新註冊會員數：固定看最近 12 個月，不受上方期間影響，但會套用性別、年齡層的篩選

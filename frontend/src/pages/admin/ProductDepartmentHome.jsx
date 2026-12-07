@@ -1,11 +1,11 @@
 import { useState } from "react";
-import ProductAnalyticsPanel from "../../component/admin/product/ProductAnalyticsPanel.jsx";
-import ProductCategoryPanel from "../../component/admin/product/ProductCategoryPanel.jsx";
-import ProductInventoryPanel from "../../component/admin/product/ProductInventoryPanel.jsx";
-import ProductSchedulePanel from "../../component/admin/product/ProductSchedulePanel.jsx";
-import ProductStockWarningPanel from "../../component/admin/product/ProductStockWarningPanel.jsx";
-import ProductHome from "./ProductHome.jsx";
-import AdminHeader from "../../component/admin/shared/AdminHeader.jsx";
+import ProductAnalyticsPanel from "../../component/admin/product/ProductAnalyticsPanel";
+import ProductCategoryPanel from "../../component/admin/product/ProductCategoryPanel";
+import ProductInventoryPanel from "../../component/admin/product/ProductInventoryPanel";
+import ProductSchedulePanel from "../../component/admin/product/ProductSchedulePanel";
+import ProductStockWarningPanel from "../../component/admin/product/ProductStockWarningPanel";
+import ProductHome from "./ProductHome";
+import AdminHeader from "../../component/admin/shared/AdminHeader";
 
 const TABS = [
     { key: "products", label: "商品列表" },

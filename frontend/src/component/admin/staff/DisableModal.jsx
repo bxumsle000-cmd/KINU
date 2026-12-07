@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { adminApi } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import Modal from "../shared/Modal.jsx";
+import Modal from "../shared/Modal";
 
 const lineButtonClass = "border border-line px-4 py-2.5 text-[12px] tracking-[.12em] hover:border-black";
 

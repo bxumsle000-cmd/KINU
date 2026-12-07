@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { adminApi, discountText } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import MemberPicker from "./MemberPicker.jsx";
+import MemberPicker from "./MemberPicker";
 
 const inputClass = "border border-line bg-paper px-3 py-2.5 text-[14px] outline-none focus:border-black";
 const radioCardClass = "flex cursor-pointer items-center gap-2 border border-line px-3 py-2.5 text-[13px] has-[:checked]:border-black";

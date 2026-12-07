@@ -1,5 +1,5 @@
 import { useState } from "react";
-import ProductBatchCategoryModal from "./ProductBatchCategoryModal.jsx";
+import ProductBatchCategoryModal from "./ProductBatchCategoryModal";
 
 function ProductBatchActionBar({
                                    selectedIds,

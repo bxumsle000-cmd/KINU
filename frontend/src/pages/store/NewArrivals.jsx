@@ -1,12 +1,12 @@
 import { useEffect, useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import ProductCard from "../../component/store/product/ProductCard.jsx";
-import SortSelect from "../../component/store/product/SortSelect.jsx";
-import Pagination from "../../component/common/Pagination.jsx";
+import ProductCard from "../../component/store/product/ProductCard";
+import SortSelect from "../../component/store/product/SortSelect";
+import Pagination from "../../component/common/Pagination";
 import { api } from "../../js/api";
 import { getToken } from "../../js/auth";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider";
 
 function NewArrivals() {
     const navigate = useNavigate();

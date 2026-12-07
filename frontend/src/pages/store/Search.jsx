@@ -1,11 +1,11 @@
 import { api } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider";
 import { useState, useEffect, useContext } from "react";
 import { useSearchParams } from "react-router-dom";
-import ProductCard from "../../component/store/product/ProductCard.jsx";
-import SortSelect from "../../component/store/product/SortSelect.jsx";
-import Pagination from "../../component/common/Pagination.jsx";
+import ProductCard from "../../component/store/product/ProductCard";
+import SortSelect from "../../component/store/product/SortSelect";
+import Pagination from "../../component/common/Pagination";
 
 function Search() {
     // 關鍵字從網址讀：/search?keyword=外套

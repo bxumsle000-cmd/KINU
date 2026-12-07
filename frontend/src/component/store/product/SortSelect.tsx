@@ -1,5 +1,5 @@
 /** 排序下拉選單：sort 是目前的排序值（例如 price,asc），選了新的就呼叫 setSort */
-function SortSelect({ sort, setSort }) {
+function SortSelect({ sort, setSort }: { sort: string; setSort: (sort: string) => void }) {
     return (
         <div className="mb-5 flex justify-end">
             <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="排序"

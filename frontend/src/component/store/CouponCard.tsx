@@ -1,15 +1,17 @@
 import { money, fmtDate } from "../../js/format";
+import type { Schema } from "../../types/schema";
 
-const STATUS_TEXT = { usable: "可使用", used: "已使用", expired: "已過期" };
+const STATUS_TEXT: Record<string, string> = {  // 後端 status → 畫面文字
+    usable: "可使用", used: "已使用", expired: "已過期" };
 
 /** 折扣顯示：PERCENT 的 value 是折幾 %，10 → 9 折、15 → 8.5 折；AMOUNT 的 value 是折多少元 */
-function discountText(coupon) {
+function discountText(coupon: { type: string; value: number }): string {
     if (coupon.type === "PERCENT") return `${(100 - coupon.value) / 10} 折`;
     return `${coupon.value} 元`;
 }
 
 /** 折價券卡片：coupon 是 /api/coupon 回來的一張 */
-function CouponCard({ coupon }) {
+function CouponCard({ coupon }: { coupon: Schema<'CouponResponse'> }) {
     const usable = coupon.status === "usable";
 
     return (

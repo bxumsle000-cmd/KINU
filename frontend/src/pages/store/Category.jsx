@@ -1,14 +1,14 @@
 import { api } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider.jsx";
+import { CountContext } from "../../component/store/CountProvider";
 import { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
-import Breadcrumb from "../../component/store/product/Breadcrumb.jsx";
-import SubCategories from "../../component/store/product/SubCategories.jsx";
-import Filters from "../../component/store/product/Filters.jsx";
-import ProductCard from "../../component/store/product/ProductCard.jsx";
-import SortSelect from "../../component/store/product/SortSelect.jsx";
-import Pagination from "../../component/common/Pagination.jsx";
+import Breadcrumb from "../../component/store/product/Breadcrumb";
+import SubCategories from "../../component/store/product/SubCategories";
+import Filters from "../../component/store/product/Filters";
+import ProductCard from "../../component/store/product/ProductCard";
+import SortSelect from "../../component/store/product/SortSelect";
+import Pagination from "../../component/common/Pagination";
 
 function Category(){
     const {code} = useParams();

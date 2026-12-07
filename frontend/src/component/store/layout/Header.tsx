@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { MdClose, MdMenu } from "react-icons/md";
 import { api } from "../../../js/api";
-import MegaMenu from "./MegaMenu.jsx";
-import MobileMenu from "./MobileMenu.jsx";
-import HeaderActions from "./HeaderActions.jsx";
+import type { Schema } from "../../../types/schema";
+import MegaMenu from "./MegaMenu";
+import MobileMenu from "./MobileMenu";
+import HeaderActions from "./HeaderActions";
 import { Link } from "react-router-dom";
 
 function Header() {
@@ -14,13 +15,13 @@ function Header() {
         { code: 'all_kids', label: '兒童' }
     ];
     // 分類選單：menu 是 /api/categories 的整棵分類樹，只抓一次
-    const [menu, setMenu] = useState([]);
+    const [menu, setMenu] = useState<Schema<'CategoryResponse'>[]>([]);
     useEffect(() => {
-        api('/api/categories').then(setMenu);
+        api<Schema<'CategoryResponse'>[]>('/api/categories').then(setMenu);
     }, []);
 
     // 目前展開哪個第 1 層分類的 code，null 代表收起
-    const [openCode, setOpenCode] = useState(null);
+    const [openCode, setOpenCode] = useState<string | null>(null);
     const openTop = menu.find((top) => top.code === openCode);
 
     // 手機版選單是否打開
@@ -33,12 +34,12 @@ function Header() {
     }
 
     // 點 Header 和選單以外的地方就收起來
-    const headerAreaRef = useRef(null);
+    const headerAreaRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (!openCode && !mobileMenuOpen) return;
 
-        function closeOnOutsideClick(e) {
-            if (!headerAreaRef.current.contains(e.target)) {
+        function closeOnOutsideClick(e: MouseEvent) {
+            if (!headerAreaRef.current?.contains(e.target as Node)) {
                 closeMenu();
             }
         }

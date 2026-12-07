@@ -1,8 +1,8 @@
-import { useState, useEffect, useContext } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { Link, useNavigate } from "react-router-dom";
 import { getToken } from "../../../js/auth";
-import { CountContext } from "../CountProvider.jsx";
-import MemberMenu from "./MemberMenu.jsx";
+import { useCount } from "../CountProvider";
+import MemberMenu from "./MemberMenu";
 
 /** Header 右邊：搜尋、各功能 */
 function HeaderActions() {
@@ -23,13 +23,13 @@ function HeaderActions() {
     }, []);
 
     // 收藏、購物車數量放在 CountProvider，別的頁面改了會通知這裡更新
-    const { wishCount, cartCount } = useContext(CountContext);
+    const { wishCount, cartCount } = useCount();
 
     // 搜尋：按 Enter 送出表單，關鍵字放在網址上（重新整理、上一頁都還在）
     const [keyword, setKeyword] = useState("");
     const navigate = useNavigate();
 
-    function submitSearch(e) {
+    function submitSearch(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
         const trimmedKeyword = keyword.trim();

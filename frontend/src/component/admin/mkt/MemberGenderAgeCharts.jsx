@@ -1,6 +1,6 @@
 import { useState } from "react";
-import SalesBarChart from "./SalesBarChart.jsx";
-import ToggleButtons from "./ToggleButtons.jsx";
+import SalesBarChart from "./SalesBarChart";
+import ToggleButtons from "./ToggleButtons";
 
 const MEASURE_OPTIONS = [
     { key: 'amount', name: '消費金額' },

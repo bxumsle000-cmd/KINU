@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { getToken } from "../../js/auth";
 
 /** 要登入才能看的頁面：沒登入就顯示提示，不畫頁面（頁面一畫就會打 API，被後端回 401） */
-function RequireLogin({ children }) {
-    if (getToken()) return children;
+function RequireLogin({ children }: { children: ReactNode }) {
+    if (getToken()) return <>{children}</>;
 
     return (
         <div className="flex flex-col items-center px-[5.5%] pt-[80px] pb-[120px]

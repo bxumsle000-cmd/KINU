@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { imgSrc } from "../../../js/format";
+import type { Schema } from "../../../types/schema";
 
 /**
  * 分類下拉選單：top 是 /api/categories 回來的其中一個第 1 層分類（女裝、男裝、兒童）
  * 點了任何連結就呼叫 closeMenu，讓 Header 把選單收起來
  * 位置用 absolute 貼在 Header 正下方，所以外層要有 relative
  */
-function MegaMenu({ top, closeMenu }) {
+function MegaMenu({ top, closeMenu }: { top: Schema<'CategoryResponse'>; closeMenu: () => void }) {
     return (
         <div className="absolute inset-x-0 top-full z-40 border-b border-[#dfd9d2] bg-[#F6F5F2] px-[5.5%] pt-7 pb-9
                         max-[760px]:px-[4%]">

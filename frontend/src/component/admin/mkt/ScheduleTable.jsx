@@ -1,6 +1,6 @@
 import { MdRefresh } from "react-icons/md";
 import { COUPON_SCHEDULE_STATUSES, fmtDateTime } from "../../../js/admin";
-import Pagination from "../../common/Pagination.jsx";
+import Pagination from "../../common/Pagination";
 
 const filterClass = "border border-line bg-white px-3 py-2 text-[13px] outline-none focus:border-black";
 

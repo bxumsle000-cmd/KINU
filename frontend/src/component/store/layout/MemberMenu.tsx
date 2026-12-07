@@ -6,13 +6,13 @@ const itemClass =
     "block w-full px-4 py-2 text-left text-[11px] tracking-[.06em] whitespace-nowrap text-[#36322e] hover:bg-[#ebe7e1]";
 
 /** 會員中心選單：點「會員中心」打開，選了項目或點選單以外的地方就收起來 */
-function MemberMenu({ className }) {
+function MemberMenu({ className }: { className?: string }) {
     const [memberMenuOpen, setMemberMenuOpen] = useState(false);
-    const memberMenuRef = useRef(null);
+    const memberMenuRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (!memberMenuOpen) return;
-        function closeOnOutsideClick(e) {
-            if (!memberMenuRef.current.contains(e.target)) setMemberMenuOpen(false);
+        function closeOnOutsideClick(e: MouseEvent) {
+            if (!memberMenuRef.current?.contains(e.target as Node)) setMemberMenuOpen(false);
         }
         document.addEventListener('click', closeOnOutsideClick);
         return () => document.removeEventListener('click', closeOnOutsideClick);

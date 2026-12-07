@@ -1,9 +1,10 @@
 import { money, imgSrc } from "../../js/format";
 import { IoHeart } from "react-icons/io5";
 import {Link} from "react-router-dom";
+import type { Schema } from "../../types/schema";
 
 /** 收藏卡片：list 是 /api/wishlist 回來的一筆；onRemove 是按愛心要做的事（取消收藏） */
-function WishListCard({ list, remove }) {
+function WishListCard({ list, remove }: { list: Schema<'WishlistItemResponse'>; remove: (slug: string) => void }) {
 
     return (
         <div className="relative">

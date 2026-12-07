@@ -1,17 +1,17 @@
 // 行銷首頁（/admin/mkt）：折價券管理、發券、銷售數據
 import { lazy, Suspense, useState } from "react";
-import AdminHeader from "../../component/admin/shared/AdminHeader.jsx";
-import SideMenu from "../../component/admin/mkt/SideMenu.jsx";
-import CouponPage from "../../component/admin/mkt/CouponPage.jsx";
-import IssuePage from "../../component/admin/mkt/IssuePage.jsx";
-import RecordPage from "../../component/admin/mkt/RecordPage.jsx";
+import AdminHeader from "../../component/admin/shared/AdminHeader";
+import SideMenu from "../../component/admin/mkt/SideMenu";
+import CouponPage from "../../component/admin/mkt/CouponPage";
+import IssuePage from "../../component/admin/mkt/IssuePage";
+import RecordPage from "../../component/admin/mkt/RecordPage";
 
 // 銷售數據的頁面用到 Plotly（很大，約 4 MB），點進去才下載，不拖慢前台和其他後台頁
-const SalesOverviewPage = lazy(() => import("../../component/admin/mkt/SalesOverviewPage.jsx"));
-const ProductSalesPage = lazy(() => import("../../component/admin/mkt/ProductSalesPage.jsx"));
-const OrderStructurePage = lazy(() => import("../../component/admin/mkt/OrderStructurePage.jsx"));
-const MemberCustomersPage = lazy(() => import("../../component/admin/mkt/MemberCustomersPage.jsx"));
-const CouponPerformancePage = lazy(() => import("../../component/admin/mkt/CouponPerformancePage.jsx"));
+const SalesOverviewPage = lazy(() => import("../../component/admin/mkt/SalesOverviewPage"));
+const ProductSalesPage = lazy(() => import("../../component/admin/mkt/ProductSalesPage"));
+const OrderStructurePage = lazy(() => import("../../component/admin/mkt/OrderStructurePage"));
+const MemberCustomersPage = lazy(() => import("../../component/admin/mkt/MemberCustomersPage"));
+const CouponPerformancePage = lazy(() => import("../../component/admin/mkt/CouponPerformancePage"));
 
 function MktHome() {
     // 目前在哪個子頁面，值是 SideMenu 裡 MENU_GROUPS 的 page.key：'coupon' | 'issue' | 'records' | 'salesOverview' | 'productSales' | 'orderStructure' | 'memberCustomers' | 'couponPerformance'

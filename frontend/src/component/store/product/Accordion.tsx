@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 /** 可摺疊的區塊：點標題展開 / 收合；defaultOpen 決定一開始是否展開 */
-function Accordion({ title, defaultOpen = false, children }) {
+function Accordion({ title, defaultOpen = false, children }: { title: ReactNode; defaultOpen?: boolean; children: ReactNode }) {
     const [open, setOpen] = useState(defaultOpen);
 
     return (

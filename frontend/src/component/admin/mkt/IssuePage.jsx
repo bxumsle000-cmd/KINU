@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { adminApi, fmtDateTime } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import IssueForm from "./IssueForm.jsx";
-import ScheduleTable from "./ScheduleTable.jsx";
+import IssueForm from "./IssueForm";
+import ScheduleTable from "./ScheduleTable";
 
 /** 發券給會員子頁面：上面發券表單，下面預約發送紀錄（後端分頁） */
 function IssuePage() {

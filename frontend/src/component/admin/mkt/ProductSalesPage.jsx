@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
 import { toast } from "../../../js/toast";
-import ToggleButtons from "./ToggleButtons.jsx";
-import SalesFilterBar from "./SalesFilterBar.jsx";
-import SalesStatCards from "./SalesStatCards.jsx";
-import ProductCategoryCharts from "./ProductCategoryCharts.jsx";
-import ProductRankList from "./ProductRankList.jsx";
-import ProductColorSizeCharts from "./ProductColorSizeCharts.jsx";
+import ToggleButtons from "./ToggleButtons";
+import SalesFilterBar from "./SalesFilterBar";
+import SalesStatCards from "./SalesStatCards";
+import ProductCategoryCharts from "./ProductCategoryCharts";
+import ProductRankList from "./ProductRankList";
+import ProductColorSizeCharts from "./ProductColorSizeCharts";
 
 /**
  * 商品銷售子頁面：期間按鈕、篩選列、指標卡片、主／副分類圖、顏色／尺寸圖、熱銷排行、滯銷商品<br>
