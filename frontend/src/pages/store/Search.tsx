@@ -1,11 +1,12 @@
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider";
-import { useState, useEffect, useContext } from "react";
+import { useCount } from "../../component/store/CountProvider";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "../../component/store/product/ProductCard";
 import SortSelect from "../../component/store/product/SortSelect";
 import Pagination from "../../component/common/Pagination";
+import type { Schema } from "../../types/schema";
 
 function Search() {
     // 關鍵字從網址讀：/search?keyword=外套
@@ -13,18 +14,18 @@ function Search() {
     const keyword = (searchParams.get("keyword") || "").trim();
 
     // 按愛心成功後通知 Header 更新數字
-    const { refreshWishlist } = useContext(CountContext);
+    const { refreshWishlist } = useCount();
 
     // 已收藏的商品 slug；進頁面抓一次就好，換頁、換排序都不會變
-    const [likedSet, setLikedSet] = useState(new Set());
+    const [likedSet, setLikedSet] = useState(new Set<string>());
     useEffect(() => {
-        api(`/api/wishlist`)
+        api<Schema<'WishlistItemResponse'>[]>(`/api/wishlist`)
             .then(list => setLikedSet(new Set(list.map(item => item.slug))))
             .catch(() => {});   // 沒登入就當作都沒收藏
     }, []);
 
     // 按愛心：已收藏就取消，沒收藏就加入；後端成功才換愛心
-    async function toggleLike(slug) {
+    async function toggleLike(slug: string) {
         const liked = likedSet.has(slug);
         try {
             await api(`/api/wishlist/${slug}`, { method: liked ? 'DELETE' : 'POST' });
@@ -36,7 +37,7 @@ function Search() {
             toast(liked ? '已取消收藏' : '已加入收藏');
             refreshWishlist();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
@@ -51,23 +52,23 @@ function Search() {
         setPage(0);
     }
 
-    function changeSort(newSort) {
+    function changeSort(newSort: string) {
         setSort(newSort);
         setPage(0);
     }
 
     // products 為 null 代表還在載入
-    const [products, setProducts] = useState(null);
+    const [products, setProducts] = useState<Schema<'PagedModelProductCardResponse'> | null>(null);
     useEffect(() => {
-        const params = new URLSearchParams({ keyword: keyword, page: page, sort: sort });
+        const params = new URLSearchParams({ keyword: keyword, page: String(page), sort: sort });  // URLSearchParams 的值要是字串
 
         // 條件連續變動時，只採用最後一次請求的結果
         let ignore = false;
-        api(`/api/products?${params}`)
+        api<Schema<'PagedModelProductCardResponse'>>(`/api/products?${params}`)
             .then((data) => {
                 if (!ignore) setProducts(data);
             })
-            .catch((e) => toast(e.message, true));
+            .catch((e) => toast(errorMessage(e), true));
         return () => { ignore = true; };
     }, [keyword, sort, page]);
 

@@ -1,7 +1,7 @@
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider";
-import { useState, useEffect, useContext } from "react";
+import { useCount } from "../../component/store/CountProvider";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import Breadcrumb from "../../component/store/product/Breadcrumb";
 import SubCategories from "../../component/store/product/SubCategories";
@@ -9,39 +9,42 @@ import Filters from "../../component/store/product/Filters";
 import ProductCard from "../../component/store/product/ProductCard";
 import SortSelect from "../../component/store/product/SortSelect";
 import Pagination from "../../component/common/Pagination";
+import type { SelectedFilters } from "../../component/store/product/Filters";
+import type { Schema } from "../../types/schema";
 
 function Category(){
     const {code} = useParams();
     // 按愛心成功後通知 Header 更新數字
-    const { refreshWishlist } = useContext(CountContext);
+    const { refreshWishlist } = useCount();
 
-    const [category, setCategory] = useState(null);
+    const [category, setCategory] = useState<Schema<'CategoryDetailResponse'> | null>(null);
     useEffect(() => {
-        api(`/api/categories/${code}`).then(setCategory);
+        api<Schema<'CategoryDetailResponse'>>(`/api/categories/${code}`).then(setCategory);
     }, [code]);
 
-    const [breadcrumb, setBreadcrumb] = useState([]);
+    const [breadcrumb, setBreadcrumb] = useState<Schema<'BreadcrumbResponse'>[]>([]);
     useEffect(() => {
-        api(`/api/categories/${code}/breadcrumb`).then(setBreadcrumb);
+        api<Schema<'BreadcrumbResponse'>[]>(`/api/categories/${code}/breadcrumb`).then(setBreadcrumb);
     }, [code]);
 
-    const [products, setProducts] = useState({ content: [], page: null });
+    // 商品分頁資料；page 是分頁資訊，還沒載入時是 null
+    const [products, setProducts] = useState<{ content: Schema<'ProductCardResponse'>[]; page: Schema<'PageMetadata'> | null }>({ content: [], page: null });
 
-    const [filters, setFilters] = useState({ colors: [], sizes: [] });
+    const [filters, setFilters] = useState<Schema<'FilterOptionsResponse'>>({ colors: [], sizes: [] });
     useEffect(() => {
-        api(`/api/categories/${code}/filters`).then(setFilters);
+        api<Schema<'FilterOptionsResponse'>>(`/api/categories/${code}/filters`).then(setFilters);
     }, [code]);
 
     // 已收藏的商品 slug；進頁面抓一次就好，換頁、換篩選都不會變
-    const [likedSet, setLikedSet] = useState(new Set());
+    const [likedSet, setLikedSet] = useState(new Set<string>());
     useEffect(() => {
-        api(`/api/wishlist`)
+        api<Schema<'WishlistItemResponse'>[]>(`/api/wishlist`)
             .then(list => setLikedSet(new Set(list.map(item => item.slug))))
             .catch(() => {});   // 沒登入就當作都沒收藏
     }, []);
 
     // 按愛心：已收藏就取消，沒收藏就加入；後端成功才換愛心
-    async function toggleLike(slug) {
+    async function toggleLike(slug: string) {
         const liked = likedSet.has(slug);
         try {
             await api(`/api/wishlist/${slug}`, { method: liked ? 'DELETE' : 'POST' });
@@ -53,7 +56,7 @@ function Category(){
             toast(liked ? '已取消收藏' : '已加入收藏');
             refreshWishlist();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
@@ -64,7 +67,7 @@ function Category(){
 
     // 使用者選了哪些篩選條件；換分類時清空，避免帶著上一個分類的條件
     // 不用 useEffect 清：effect 在畫面畫完才跑，會先用舊條件打一次 API、價格框也會殘留舊值
-    const EMPTY_SELECTED = { colors: [], sizes: [], minPrice: "", maxPrice: "" };
+    const EMPTY_SELECTED: SelectedFilters = { colors: [], sizes: [], minPrice: "", maxPrice: "" };
     const [selectedFilters, setSelectedFilters] = useState(EMPTY_SELECTED);
     const [selectedCode, setSelectedCode] = useState(code);
     if (selectedCode !== code) {
@@ -74,18 +77,18 @@ function Category(){
     }
 
     // 換篩選條件時回到第 0 頁，避免停在條件改變後已經不存在的頁數
-    function changeFilters(newFilters) {
+    function changeFilters(newFilters: SelectedFilters) {
         setSelectedFilters(newFilters);
         setPage(0);
     }
 
-    function changeSort(newSort) {
+    function changeSort(newSort: string) {
         setSort(newSort);
         setPage(0);
     }
 
     useEffect(() => {
-        const params = new URLSearchParams({ page: page, sort: sort });
+        const params = new URLSearchParams({ page: String(page), sort: sort });  // URLSearchParams 的值要是字串
         selectedFilters.colors.forEach((color) => params.append("colors", color));
         selectedFilters.sizes.forEach((size) => params.append("sizes", size));
         if (selectedFilters.minPrice !== "") params.append("minPrice", selectedFilters.minPrice);
@@ -93,7 +96,7 @@ function Category(){
 
         // 條件連續變動時，只採用最後一次請求的結果
         let ignore = false;
-        api(`/api/categories/${code}/products?${params}`).then((data) => {
+        api<Schema<'PagedModelProductCardResponse'>>(`/api/categories/${code}/products?${params}`).then((data) => {
             if (!ignore) setProducts(data);
         });
         return () => { ignore = true; };

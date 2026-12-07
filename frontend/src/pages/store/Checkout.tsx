@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useContext } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
 import { money, imgSrc } from "../../js/format";
 import {
@@ -10,7 +10,29 @@ import {
   SHIPPING_OPTIONS,
   PAYMENT_OPTIONS,
 } from "../../js/checkout";
-import { CountContext } from "../../component/store/CountProvider";
+import { useCount } from "../../component/store/CountProvider";
+import type { Schema } from "../../types/schema";
+
+type Item = Schema<"CartItemResponse">;          // 購物車的一筆
+type Order = Schema<"CheckoutResponse">;         // 建立好的訂單
+type UsableCoupon = Schema<"UsableCouponResponse">;  // 購物車頁選的折價券
+
+/** 後端 /api/payments/ecpay/create 回傳的付款資料（後端回 Map，規格裡沒有欄位，這裡自己定義） */
+interface EcpayPaymentData {
+  paymentUrl?: string;                                // 綠界付款網址
+  parameters?: Record<string, string | number>;       // 要 POST 給綠界的欄位
+}
+
+/** 結帳表單的欄位 */
+interface CheckoutForm {
+  receiverName: string;     // 收件人
+  receiverPhone: string;    // 手機
+  receiverEmail: string;    // Email
+  shippingMethod: string;   // 配送方式：HOME / CVS
+  shippingAddress: string;  // 地址或超商門市
+  paymentMethod: string;    // 付款方式：CREDIT / ATM / COD
+  note: string;             // 備註
+}
 
 const inputClass =
   "w-full border-b border-[#d6d0c7] bg-transparent py-2 text-[14px] tracking-[.04em] outline-none focus:border-black";
@@ -25,7 +47,7 @@ const ECPAY_STAGE_URL =
  *
  * 不能用 fetch 取代瀏覽器表單跳轉。
  */
-function submitEcpayForm(paymentData, expectedAmount) {
+function submitEcpayForm(paymentData: EcpayPaymentData | null, expectedAmount: number) {
   const paymentUrl = paymentData?.paymentUrl;
   const parameters = paymentData?.parameters;
 
@@ -74,7 +96,7 @@ function submitEcpayForm(paymentData, expectedAmount) {
 }
 
 /** 一個欄位：上面小標題，下面放輸入框 */
-function Field({ label, children }) {
+function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <label className="block">
       <span className="text-[11px] tracking-[.08em] text-[#76716c]">
@@ -86,7 +108,14 @@ function Field({ label, children }) {
 }
 
 /** 一組單選：options 是 [{ value, label }] */
-function RadioGroup({ name, options, value, onChange }) {
+interface RadioGroupProps {
+  name: string;                                    // radio 的 name
+  options: { value: string; label: string }[];     // 選項
+  value: string;                                   // 目前選的 value
+  onChange: (value: string) => void;               // 選了別的
+}
+
+function RadioGroup({ name, options, value, onChange }: RadioGroupProps) {
   return (
     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
       {options.map((o) => (
@@ -111,19 +140,20 @@ function RadioGroup({ name, options, value, onChange }) {
 function Checkout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { refreshCart } = useContext(CountContext);
+  const { refreshCart } = useCount();
 
   // 購物車頁帶過來的折價券
-  const coupon = location.state?.coupon ?? null;
+  const checkoutState = location.state as { coupon: UsableCoupon | null } | null;  // Cart 的 goCheckout() 帶過來的
+  const coupon = checkoutState?.coupon ?? null;
   const discount = coupon ? coupon.discount : 0;
 
   // 購物車
-  const [cartItemList, setCartItemList] = useState(null);
+  const [cartItemList, setCartItemList] = useState<Item[] | null>(null);
 
   useEffect(() => {
-    api("/api/cart")
+    api<Item[]>("/api/cart")
       .then(setCartItemList)
-      .catch((e) => toast(e.message, true));
+      .catch((e) => toast(errorMessage(e), true));
   }, []);
 
   // 上架中的商品
@@ -139,7 +169,7 @@ function Checkout() {
   const total = subtotal - discount + shippingFee;
 
   // 結帳表單
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<CheckoutForm>({
     receiverName: "",
     receiverPhone: "",
     receiverEmail: "",
@@ -149,7 +179,7 @@ function Checkout() {
     note: "",
   });
 
-  function changeField(name, value) {
+  function changeField(name: keyof CheckoutForm, value: string) {
     setForm((previous) => ({
       ...previous,
       [name]: value,
@@ -157,10 +187,10 @@ function Checkout() {
   }
 
   // 會員資料
-  const [member, setMember] = useState(null);
+  const [member, setMember] = useState<Schema<"MemberResponse"> | null>(null);
 
   useEffect(() => {
-    api("/api/member/me")
+    api<Schema<"MemberResponse">>("/api/member/me")
       .then((data) => {
         setMember(data);
 
@@ -175,7 +205,7 @@ function Checkout() {
   }, []);
 
   // 切換配送方式：宅配帶入會員地址，超商取貨清空讓使用者填門市名稱
-  function changeShippingMethod(method) {
+  function changeShippingMethod(method: string) {
     setForm((previous) => ({
       ...previous,
       shippingMethod: method,
@@ -186,7 +216,7 @@ function Checkout() {
   // 同訂購人
   const [sameAsMember, setSameAsMember] = useState(false);
 
-  function toggleSameAsMember(checked) {
+  function toggleSameAsMember(checked: boolean) {
     setSameAsMember(checked);
 
     setForm((previous) => ({
@@ -202,7 +232,7 @@ function Checkout() {
   const submitLockedRef = useRef(false);
 
   // 訂單已建立後，不可再送出相同購物車
-  const [createdOrder, setCreatedOrder] = useState(null);
+  const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 
   // 訂單建立後，若無法啟動綠界付款，顯示錯誤
   const [paymentError, setPaymentError] = useState("");
@@ -246,11 +276,11 @@ function Checkout() {
     setSubmitting(true);
     setPaymentError("");
 
-    let order = null;
+    let order: Order | null = null;
 
     try {
       // 第一步：建立 Unicloth 訂單
-      order = await api("/api/checkout", {
+      order = await api<Order>("/api/checkout", {
         method: "POST",
         body: {
           ...form,
@@ -286,7 +316,7 @@ function Checkout() {
       }
 
       // 第二步：呼叫 Spring Boot 建立綠界交易
-      const paymentData = await api("/api/payments/ecpay/create", {
+      const paymentData = await api<EcpayPaymentData>("/api/payments/ecpay/create", {
         method: "POST",
         body: {
           orderNo: order.orderNo,
@@ -300,9 +330,9 @@ function Checkout() {
         // 訂單已建立，不可再次呼叫 /api/checkout
         setCreatedOrder(order);
 
-        setPaymentError(e.message || "無法啟動綠界付款");
+        setPaymentError(e instanceof Error && e.message ? e.message : "無法啟動綠界付款");
       } else {
-        toast(e.message || "結帳失敗，請稍後再試", true);
+        toast(e instanceof Error && e.message ? e.message : "結帳失敗，請稍後再試", true);
       }
     } finally {
       submitLockedRef.current = false;

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { setToken } from "../../js/auth";
 import { toast } from "../../js/toast";
 import { firebaseReady, signInWithGoogle } from "../../js/firebase";
+import { FirebaseError } from "firebase/app";
+import type { Schema } from "../../types/schema";
 
 function Login() {
     // 登入中先把按鈕鎖住，避免連按跳出好幾個視窗
@@ -14,14 +16,15 @@ function Login() {
             // 1. Firebase 跳出 Google 登入視窗，拿到 Firebase 的 ID token
             const idToken = await signInWithGoogle();
             // 2. 送給後端驗證，換回我們自己的 JWT
-            const { token, profileCompleted } = await api('/api/auth/firebase', { method: 'POST', body: { idToken } });
+            const { token, profileCompleted } = await api<Schema<'LoginResponse'>>('/api/auth/firebase', { method: 'POST', body: { idToken } });
             setToken(token);
             // 整頁重新載入：Header 的購物車數量等等才會用新的登入狀態重抓；第一次登入要先去補填資料
             window.location.href = profileCompleted ? '/' : '/complete-profile';
         } catch (e) {
             // 使用者自己把 Google 視窗關掉，不算錯誤
-            if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
-                toast(e.message, true);
+            const code = e instanceof FirebaseError ? e.code : '';   // Firebase 的錯誤才有 code
+            if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                toast(errorMessage(e), true);
             }
             setLoading(false);
         }

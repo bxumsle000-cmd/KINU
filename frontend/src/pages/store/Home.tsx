@@ -15,7 +15,7 @@ function Home() {
     const [heroIndex, setHeroIndex] = useState(0);
 
     /** 切換影片：step 是 -1（上一支）或 1（下一支），超出頭尾就不動 */
-    function changeHeroVideo(step) {
+    function changeHeroVideo(step: number) {
         const targetIndex = heroIndex + step;
         if (targetIndex < 0 || targetIndex >= HERO_VIDEOS.length) return;
         setHeroIndex(targetIndex);

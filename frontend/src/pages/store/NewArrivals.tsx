@@ -1,27 +1,30 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductCard from "../../component/store/product/ProductCard";
 import SortSelect from "../../component/store/product/SortSelect";
 import Pagination from "../../component/common/Pagination";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { getToken } from "../../js/auth";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider";
+import { useCount } from "../../component/store/CountProvider";
+import type { Schema } from "../../types/schema";
+
+type ProductPage = Schema<"PagedModelProductCardResponse">;  // 一頁商品 + 分頁資訊
 
 function NewArrivals() {
     const navigate = useNavigate();
     const loggedIn = Boolean(getToken());
     // 按愛心成功後通知 Header 更新數字。
-    const { refreshWishlist } = useContext(CountContext);
+    const { refreshWishlist } = useCount();
 
     // 已收藏的商品 slug；訪客不呼叫會員收藏 API。
-    const [likedSet, setLikedSet] = useState(new Set());
+    const [likedSet, setLikedSet] = useState(new Set<string>());
     useEffect(() => {
         if (!loggedIn) {
             return;
         }
 
-        api("/api/wishlist")
+        api<Schema<"WishlistItemResponse">[]>("/api/wishlist")
             .then(list =>
                 setLikedSet(
                     new Set(
@@ -33,7 +36,7 @@ function NewArrivals() {
     }, [loggedIn]);
 
     // 收藏是會員功能，訪客按愛心時前往登入頁。
-    async function toggleLike(slug) {
+    async function toggleLike(slug: string) {
         if (!loggedIn) {
             navigate("/login");
             return;
@@ -66,7 +69,7 @@ function NewArrivals() {
             );
             refreshWishlist();
         } catch (error) {
-            toast(error.message, true);
+            toast(errorMessage(error), true);
         }
     }
 
@@ -74,24 +77,24 @@ function NewArrivals() {
     const [sort, setSort] = useState("id,desc");
     const [page, setPage] = useState(0);
     // 查詢結果連同它對應的查詢條件一起存；條件換了但結果還沒回來時，products 就是 null（顯示載入中）
-    const [result, setResult] = useState({ key: null, data: null });
+    const [result, setResult] = useState<{ key: string | null; data: ProductPage | null }>({ key: null, data: null });
     const requestKey = `${sort}|${page}`;
     const products = result.key === requestKey ? result.data : null;
 
-    function changeSort(newSort) {
+    function changeSort(newSort: string) {
         setSort(newSort);
         setPage(0);
     }
 
     useEffect(() => {
         const params = new URLSearchParams({
-            page: page,
+            page: String(page),  // URLSearchParams 的值要是字串
             sort: sort
         });
         const key = `${sort}|${page}`;
         let ignore = false;
 
-        api(`/api/products/new-arrivals?${params}`)
+        api<ProductPage>(`/api/products/new-arrivals?${params}`)
             .then(data => {
                 if (!ignore) {
                     setResult({ key, data });
@@ -103,10 +106,10 @@ function NewArrivals() {
                         key,
                         data: {
                             content: [],
-                            page: { totalElements: 0 }
+                            page: { size: 0, number: 0, totalElements: 0, totalPages: 0 }
                         }
                     });
-                    toast(error.message, true);
+                    toast(errorMessage(error), true);
                 }
             });
 

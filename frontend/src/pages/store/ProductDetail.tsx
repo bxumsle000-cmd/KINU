@@ -1,26 +1,27 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
 import { IoHeart } from "react-icons/io5";
 import { HiArrowLongRight } from "react-icons/hi2";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { getToken } from "../../js/auth";
 import { toast } from "../../js/toast";
 import { money, imgSrc } from "../../js/format";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout";
-import { CountContext } from "../../component/store/CountProvider";
+import { useCount } from "../../component/store/CountProvider";
 import Accordion from "../../component/store/product/Accordion";
+import type { Schema } from "../../types/schema";
 
 function ProductDetail() {
     const slug = useParams().slug;
     const navigate = useNavigate();
     // 加入購物車、按愛心成功後通知 Header 更新數字
-    const { refreshCart, refreshWishlist } = useContext(CountContext);
+    const { refreshCart, refreshWishlist } = useCount();
 
-    const [product, setProduct] = useState(null);
+    const [product, setProduct] = useState<Schema<'ProductDetailResponse'> | null>(null);
     const [notFound, setNotFound] = useState(false);
     useEffect(() => {
-        api(`/api/products/${slug}`)
+        api<Schema<'ProductDetailResponse'>>(`/api/products/${slug}`)
             .then(setProduct)
             .catch(() => setNotFound(true));
     }, [slug]);
@@ -28,14 +29,14 @@ function ProductDetail() {
     // 愛心要不要亮
     const [liked, setLiked] = useState(false);
     useEffect(() => {
-        api(`/api/wishlist/${slug}`)
+        api<boolean>(`/api/wishlist/${slug}`)
             .then(setLiked)
             .catch(() => {});   // 沒登入就當作沒收藏
     }, [slug]);
 
     // 選了第幾個顏色、哪個尺寸（存尺寸文字，換顏色時同尺寸可以沿用）、數量
     const [colorIndex, setColorIndex] = useState(0);
-    const [selectedSize, setSelectedSize] = useState(null);
+    const [selectedSize, setSelectedSize] = useState<string | null>(null);
     const [qty, setQty] = useState(1);
 
     // 換商品時把選項清空，避免帶著上一件商品的選擇
@@ -52,7 +53,8 @@ function ProductDetail() {
     if (notFound) return <div className="py-24 text-center text-[13px] tracking-[.06em] text-[#76716c]">找不到這件商品</div>;
     if (!product) return <div className="py-24 text-center text-[11px] tracking-[.06em] text-[#76716c]">載入中…</div>;
 
-    const color = product.colorOptions[colorIndex];
+    const colorOptions = product.colorOptions;   // 存一份：下面的函式裡 TS 才知道一定有值
+    const color = colorOptions[colorIndex];
     // 目前顏色底下、使用者選的那個尺寸（SKU）；沒選或這個顏色沒有該尺寸就是 undefined
     const sizeOption = color?.sizeOptions.find((s) => s.size === selectedSize);
     const maxQty = sizeOption ? sizeOption.stock : 1;
@@ -60,15 +62,15 @@ function ProductDetail() {
     // 有原價而且比售價高，就顯示成特價
     const onSaleNow = product.origPrice && product.origPrice > product.price;
 
-    function changeColor(index) {
+    function changeColor(index: number) {
         setColorIndex(index);
         // 新顏色的這個尺寸缺貨或不存在，就取消選擇
-        const same = product.colorOptions[index].sizeOptions.find((s) => s.size === selectedSize);
+        const same = colorOptions[index].sizeOptions.find((s) => s.size === selectedSize);
         if (!same || same.stock === 0) setSelectedSize(null);
         setQty(1);
     }
 
-    function changeSize(size) {
+    function changeSize(size: string) {
         setSelectedSize(size);
         setQty(1);
     }
@@ -89,7 +91,7 @@ function ProductDetail() {
             toast('已加入購物車');
             refreshCart();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
@@ -101,7 +103,7 @@ function ProductDetail() {
             toast(liked ? '已取消收藏' : '已加入收藏');
             refreshWishlist();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 

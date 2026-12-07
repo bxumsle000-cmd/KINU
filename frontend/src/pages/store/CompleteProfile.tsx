@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { getToken } from "../../js/auth";
 import { toast } from "../../js/toast";
 import { getGoogleName } from "../../js/firebase";
@@ -13,7 +13,7 @@ const GENDER_OPTIONS = [
 ];
 
 /** 一個欄位：上面小標題，下面放輸入框 */
-function Field({ label, children }) {
+function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
     return (
         <label className="block">
             <span className="text-[11px] tracking-[.08em] text-[#76716c]">{label}</span>
@@ -34,11 +34,11 @@ function CompleteProfile() {
         });
     }, []);
 
-    function changeField(key, value) {
+    function changeField(key: keyof typeof form, value: string) {
         setForm((f) => ({ ...f, [key]: value }));
     }
 
-    async function submit(e) {
+    async function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();   // 不讓表單照瀏覽器預設的方式重新載入整頁
         setSubmitting(true);
         try {
@@ -50,7 +50,7 @@ function CompleteProfile() {
             // 整頁重新載入：路由守衛才會重新確認「已補填」
             window.location.href = "/";
         } catch (err) {
-            toast(err.message, true);
+            toast(errorMessage(err), true);
             setSubmitting(false);
         }
     }

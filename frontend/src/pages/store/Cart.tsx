@@ -1,22 +1,26 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HiArrowLongRight } from "react-icons/hi2";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
 import { money, fmtDate } from "../../js/format";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout";
-import { CountContext } from "../../component/store/CountProvider";
+import { useCount } from "../../component/store/CountProvider";
 import CartItem from "../../component/store/CartItem";
+import type { Schema } from "../../types/schema";
+
+type Item = Schema<'CartItemResponse'>;            // 購物車的一筆
+type UsableCoupon = Schema<'UsableCouponResponse'>;  // 這次小計可選的折價券
 
 function Cart() {
     // 改數量、移除成功後通知 Header 更新數字
-    const { refreshCart } = useContext(CountContext);
+    const { refreshCart } = useCount();
 
-    const [cartItemList, setCartItemList] = useState(null);
+    const [cartItemList, setCartItemList] = useState<Item[] | null>(null);
     useEffect(() => {
-        api(`/api/cart`)
+        api<Item[]>(`/api/cart`)
             .then(setCartItemList)
-            .catch((e) => toast(e.message, true));
+            .catch((e) => toast(errorMessage(e), true));
     }, []);
 
     // 商品小計：只算上架中的商品（下架的結帳時會被擋下）
@@ -25,18 +29,18 @@ function Cart() {
         .reduce((sum, item) => sum + item.price * item.qty, 0);
 
     // 這次小計可選的折價券；小計一變就重抓，因為「能不能用、能折多少」會跟著變
-    const [couponList, setCouponList] = useState([]);
+    const [couponList, setCouponList] = useState<UsableCoupon[]>([]);
     useEffect(() => {
         if (subtotal === 0) return;
         let ignore = false;   // 數量連續變動時，只採用最後一次請求的結果
-        api(`/api/coupon/usable?subtotal=${subtotal}`)
+        api<UsableCoupon[]>(`/api/coupon/usable?subtotal=${subtotal}`)
             .then((data) => { if (!ignore) setCouponList(data); })
             .catch(() => {});
         return () => { ignore = true; };
     }, [subtotal]);
 
     // 選了哪張券（存 id，null 是不使用）
-    const [couponId, setCouponId] = useState(null);
+    const [couponId, setCouponId] = useState<number | null>(null);
     // 改數量後小計不夠了，就當作沒選（不用另外清掉 couponId，小計夠了會自動恢復）
     const coupon = couponList.find((c) => c.id === couponId && c.meetsMinSubtotal);
     const discount = coupon ? coupon.discount : 0;
@@ -51,24 +55,24 @@ function Cart() {
     }
 
     // 改數量：後端成功才改畫面
-    async function changeQty(item, qty) {
+    async function changeQty(item: Item, qty: number) {
         try {
             await api(`/api/cart`, { method: "PATCH", body: { cartItemId: item.id, qty: qty } });
-            setCartItemList(cartItemList.map((c) => (c.id === item.id ? { ...c, qty: qty } : c)));
+            setCartItemList((list) => list && list.map((c) => (c.id === item.id ? { ...c, qty: qty } : c)));
             refreshCart();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
-    async function remove(item) {
+    async function remove(item: Item) {
         try {
             await api(`/api/cart/${item.id}`, { method: "DELETE" });
-            setCartItemList(cartItemList.filter((c) => c.id !== item.id));
+            setCartItemList((list) => list && list.filter((c) => c.id !== item.id));
             toast("已移除");
             refreshCart();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 

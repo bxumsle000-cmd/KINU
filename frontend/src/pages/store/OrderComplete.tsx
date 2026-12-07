@@ -1,8 +1,10 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
 import { money, fmtDate } from "../../js/format";
+import type { Schema } from "../../types/schema";
 
 /** 一列：左邊項目名，右邊內容 */
-function Row({ label, children }) {
+function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
     return (
         <div className="flex justify-between gap-6 py-2.5 text-[12px] tracking-[.06em]">
             <span className="shrink-0 text-[#76716c]">{label}</span>
@@ -14,7 +16,7 @@ function Row({ label, children }) {
 function OrderComplete() {
     // 結帳成功後由確認訂單頁帶過來的訂單摘要（CheckoutResponse）
     const location = useLocation();
-    const order = location.state?.order;
+    const order = (location.state as { order?: Schema<'CheckoutResponse'> } | null)?.order;
 
     // 沒有訂單資料（直接輸入網址）就回首頁
     if (!order) return <Navigate to="/" replace />;

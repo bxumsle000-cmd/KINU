@@ -1,16 +1,20 @@
-import { useEffect, useState } from "react";
-import { api } from "../../js/api";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
+import type { Schema } from "../../types/schema";
+
+type Member = Schema<"MemberResponse">;  // 會員資料
 
 const inputClass = "w-full border-b border-[#d6d0c7] bg-transparent py-2 text-[14px] tracking-[.04em] outline-none focus:border-black";
 
-const GENDER_LABELS = {
+const GENDER_LABELS: Record<string, string> = {  // 後端 gender → 中文
+   
     female: "女",
     male: "男",
 };
 
 /** 一個欄位：上面小標題，下面放輸入框或文字 */
-function Field({ label, children }) {
+function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
     return (
         <label className="block">
             <span className="text-[11px] tracking-[.08em] text-[#76716c]">{label}</span>
@@ -20,7 +24,7 @@ function Field({ label, children }) {
 }
 
 /** 只能看、不能改的欄位 */
-function ReadOnlyField({ label, value }) {
+function ReadOnlyField({ label, value }: { label: string; value: string | null | undefined }) {
     return (
         <div>
             <span className="text-[11px] tracking-[.08em] text-[#76716c]">{label}</span>
@@ -36,12 +40,12 @@ function ReadOnlyField({ label, value }) {
  * Email、性別、生日只顯示不能改。
  */
 function MemberProfile() {
-    const [member, setMember] = useState(null);
+    const [member, setMember] = useState<Member | null>(null);
     const [form, setForm] = useState({ name: "", phone: "", address: "" });
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        api("/api/member/me")
+        api<Member>("/api/member/me")
             .then((data) => {
                 setMember(data);
                 setForm({
@@ -50,18 +54,18 @@ function MemberProfile() {
                     address: data.address ?? "",
                 });
             })
-            .catch((err) => toast(err.message, true));
+            .catch((err) => toast(errorMessage(err), true));
     }, []);
 
-    function changeField(key, value) {
+    function changeField(key: keyof typeof form, value: string) {
         setForm((f) => ({ ...f, [key]: value }));
     }
 
-    async function submit(e) {
+    async function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();   // 不讓表單照瀏覽器預設的方式重新載入整頁
         setSaving(true);
         try {
-            const updated = await api("/api/member/me/profile", {
+            const updated = await api<Member>("/api/member/me/profile", {
                 method: "PUT",
                 // 地址沒填就送 null；欄位格式由後端檢查，錯了會回訊息
                 body: { ...form, address: form.address.trim() || null },
@@ -69,7 +73,7 @@ function MemberProfile() {
             setMember(updated);
             toast("會員資料已更新");
         } catch (err) {
-            toast(err.message, true);
+            toast(errorMessage(err), true);
         } finally {
             setSaving(false);
         }

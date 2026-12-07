@@ -40,3 +40,8 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
     const text = await res.text();          // 204 No Content 沒有內容
     return (text ? JSON.parse(text) : null) as T;
 }
+
+/** 從 catch 到的東西取出錯誤訊息（catch 的參數型別是 unknown，不一定是 Error） */
+export function errorMessage(e: unknown): string {
+    return e instanceof Error ? e.message : '發生未知錯誤，請稍後再試';
+}

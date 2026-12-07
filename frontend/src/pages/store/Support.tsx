@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
-import { api } from "../../js/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
+import type { Schema } from "../../types/schema";
+
+type Ticket = Schema<"SupportTicketResponse">;  // 一張客服單
 
 const TOPICS = [
     "訂單與物流",
@@ -12,18 +15,19 @@ const TOPICS = [
     "其他",
 ];
 
-const TICKET_STATUS_LABELS = {
+const TICKET_STATUS_LABELS: Record<string, string> = {  // 後端 status → 中文
+   
     IN_PROGRESS: "處理中",
     RESOLVED: "已解決",
 };
 
-function formatDateTime(value) {
+function formatDateTime(value: string | null | undefined): string {
     return value
         ? String(value).slice(0, 16).replace("T", " ").replace(/-/g, "/")
         : "—";
 }
 
-function statusClass(status) {
+function statusClass(status: string): string {
     if (status === "RESOLVED") {
         return "border-[#bad4c7] bg-[#f3faf6] text-[#32654b]";
     }
@@ -43,18 +47,18 @@ function Support() {
         topic: TOPICS[0],
         message: "",
     });
-    const [tickets, setTickets] = useState(null);
+    const [tickets, setTickets] = useState<Ticket[] | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [createdTicket, setCreatedTicket] = useState(null);
+    const [createdTicket, setCreatedTicket] = useState<Ticket | null>(null);
 
     useEffect(() => {
         // 只取得目前登入會員的案件，後端會依會員 token 自動限制資料範圍。
-        api("/api/support-tickets")
+        api<Ticket[]>("/api/support-tickets")
             .then(setTickets)
-            .catch(error => toast(error.message, true));
+            .catch(error => toast(errorMessage(error), true));
     }, []);
 
-    function updateForm(field, value) {
+    function updateForm(field: keyof typeof form, value: string) {
         setForm(current => ({
             ...current,
             [field]: value,
@@ -65,7 +69,7 @@ function Support() {
      * 將會員填寫的內容送至 POST /api/support-tickets。
      * 成功後立即加入「我的客服單」清單，避免需要重新整理網頁。
      */
-    async function submitTicket(event) {
+    async function submitTicket(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (!form.email.trim()) {
@@ -81,7 +85,7 @@ function Support() {
         setIsSubmitting(true);
 
         try {
-            const ticket = await api("/api/support-tickets", {
+            const ticket = await api<Ticket>("/api/support-tickets", {
                 method: "POST",
                 body: {
                     email: form.email.trim(),
@@ -93,7 +97,7 @@ function Support() {
             setCreatedTicket(ticket);
             setTickets(current => [ticket, ...(current ?? [])]);
         } catch (error) {
-            toast(error.message, true);
+            toast(errorMessage(error), true);
         } finally {
             setIsSubmitting(false);
         }
@@ -147,7 +151,7 @@ function Support() {
                                 value={form.email}
                                 onChange={event => updateForm("email", event.target.value)}
                                 placeholder="name@example.com"
-                                maxLength="255"
+                                maxLength={255}
                                 className="mt-2 w-full border border-line bg-paper px-3 py-2.5 text-[13px] outline-none focus:border-black"
                             />
                         </label>
@@ -171,8 +175,8 @@ function Support() {
                                 value={form.message}
                                 onChange={event => updateForm("message", event.target.value)}
                                 placeholder="請盡量描述訂單編號、商品名稱或遇到的情況"
-                                maxLength="2000"
-                                rows="8"
+                                maxLength={2000}
+                                rows={8}
                                 className="mt-2 w-full resize-y border border-line bg-paper px-3 py-3 text-[13px] leading-[1.7] outline-none focus:border-black"
                             />
                             <span className="mt-1 block text-right text-[10px] text-muted">

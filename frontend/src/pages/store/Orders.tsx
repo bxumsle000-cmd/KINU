@@ -1,10 +1,14 @@
-import { useState, useEffect } from "react";
-import { api } from "../../js/api";
+import { useState, useEffect, type ReactNode } from "react";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
 import { money, imgSrc, fmtDate } from "../../js/format";
+import type { Schema } from "../../types/schema";
+
+type Order = Schema<"OrderResponse">;  // 一筆訂單
 
 // 後端回的訂單狀態（OrderStatus）→ 中文
-const ORDER_STATUS_LABELS = {
+const ORDER_STATUS_LABELS: Record<string, string> = {  // 後端 status → 中文
+   
     UNPAID: "未付款",
     PENDING: "訂單確認中",
     SHIPPED: "已出貨",
@@ -17,7 +21,7 @@ const ORDER_STATUS_LABELS = {
 const STATUS_TABS = Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({ value, label }));
 
 /** 一列：左邊項目名，右邊內容 */
-function Row({ label, children }) {
+function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
     return (
         <div className="flex justify-between gap-6 py-1.5 text-[12px] tracking-[.06em]">
             <span className="shrink-0 text-[#76716c]">{label}</span>
@@ -28,11 +32,11 @@ function Row({ label, children }) {
 
 function Orders() {
     // null = 還沒載入完
-    const [orderList, setOrderList] = useState(null);
+    const [orderList, setOrderList] = useState<Order[] | null>(null);
     useEffect(() => {
-        api(`/api/orders`)
+        api<Order[]>(`/api/orders`)
             .then(setOrderList)
-            .catch((e) => toast(e.message, true));
+            .catch((e) => toast(errorMessage(e), true));
     }, []);
 
     // 目前看哪個狀態
@@ -43,8 +47,8 @@ function Orders() {
     const shownOrderList = orderList.filter((order) => order.status === statusTab);
 
     // 某個狀態有幾筆訂單
-    function countOf(status) {
-        return orderList.filter((order) => order.status === status).length;
+    function countOf(status: string) {
+        return (orderList ?? []).filter((order) => order.status === status).length;
     }
 
     return (

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
 import CouponCard from "../../component/store/CouponCard";
+import type { Schema } from "../../types/schema";
 
 // 分頁籤：value 對應後端回來的 status
 const TABS = [
@@ -11,11 +12,11 @@ const TABS = [
 ];
 
 function Coupons() {
-    const [couponList, setCouponList] = useState([]);
+    const [couponList, setCouponList] = useState<Schema<'CouponResponse'>[]>([]);
     useEffect(() => {
-        api(`/api/coupon`)
+        api<Schema<'CouponResponse'>[]>(`/api/coupon`)
             .then(setCouponList)
-            .catch((e) => toast(e.message, true));
+            .catch((e) => toast(errorMessage(e), true));
     }, []);
 
     // 目前看哪個分頁
@@ -24,7 +25,7 @@ function Coupons() {
     const shownList = couponList.filter((c) => c.status === tab);
 
     // 每種狀態有幾張，例如 { usable: 2, used: 0, expired: 0 }
-    function countOf(status) {
+    function countOf(status: string) {
         return couponList.filter((c) => c.status === status).length;
     }
 

@@ -1,29 +1,30 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
-import { api } from "../../js/api";
+import { api, errorMessage } from "../../js/api";
 import { toast } from "../../js/toast";
-import { CountContext } from "../../component/store/CountProvider";
+import { useCount } from "../../component/store/CountProvider";
 import WishListCard from "../../component/store/WishListCard";
+import type { Schema } from "../../types/schema";
 
 function Wishlist(){
     // 取消收藏成功後通知 Header 更新數字
-    const { refreshWishlist } = useContext(CountContext);
+    const { refreshWishlist } = useCount();
 
-    const  [wishlist,setWishlist] = useState([])
+    const  [wishlist,setWishlist] = useState<Schema<'WishlistItemResponse'>[]>([])
     useEffect(()=>{
-        api(`/api/wishlist`).then(setWishlist);
+        api<Schema<'WishlistItemResponse'>[]>(`/api/wishlist`).then(setWishlist);
     },[] )
 
     // 取消收藏：後端刪掉成功後，再把這件從畫面上的清單拿掉
-    async function remove(slug){
+    async function remove(slug: string){
         try {
             await api(`/api/wishlist/${slug}`, { method: 'DELETE' });
             setWishlist(wishlist.filter((item) => item.slug !== slug));
             toast('已取消收藏');
             refreshWishlist();
         } catch (e) {
-            toast(e.message, true);
+            toast(errorMessage(e), true);
         }
     }
 
