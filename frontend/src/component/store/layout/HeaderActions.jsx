@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react'
 import { Link, useNavigate } from "react-router-dom";
-import { getToken } from "../../../js/auth.js";
+import { getToken } from "../../../js/auth";
 import { CountContext } from "../CountProvider.jsx";
 import MemberMenu from "./MemberMenu.jsx";
 

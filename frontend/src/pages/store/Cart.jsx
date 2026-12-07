@@ -1,10 +1,10 @@
 import { useState, useEffect, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HiArrowLongRight } from "react-icons/hi2";
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
-import { money, fmtDate } from "../../js/format.js";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
+import { money, fmtDate } from "../../js/format";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../../js/checkout";
 import { CountContext } from "../../component/store/CountProvider.jsx";
 import CartItem from "../../component/store/CartItem.jsx";
 

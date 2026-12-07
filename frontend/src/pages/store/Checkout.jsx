@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
-import { money, imgSrc } from "../../js/format.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
+import { money, imgSrc } from "../../js/format";
 import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
   SHIPPING_OPTIONS,
   PAYMENT_OPTIONS,
-} from "../../js/checkout.js";
+} from "../../js/checkout";
 import { CountContext } from "../../component/store/CountProvider.jsx";
 
 const inputClass =

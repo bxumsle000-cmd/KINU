@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from "react-router-dom";
-import { logoutMember } from "../../../js/firebase.js";
+import { logoutMember } from "../../../js/firebase";
 
 const itemClass =
     "block w-full px-4 py-2 text-left text-[11px] tracking-[.06em] whitespace-nowrap text-[#36322e] hover:bg-[#ebe7e1]";

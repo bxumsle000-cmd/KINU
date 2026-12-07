@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getAdminToken } from "../../../js/admin.js";
-import { toast } from "../../../js/toast.js";
+import { getAdminToken } from "../../../js/admin";
+import { toast } from "../../../js/toast";
 
 async function adminRequest(path, options = {}) {
     const response = await fetch(path, {

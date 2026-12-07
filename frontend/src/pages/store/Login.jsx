@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api } from "../../js/api.js";
-import { setToken } from "../../js/auth.js";
-import { toast } from "../../js/toast.js";
-import { firebaseReady, signInWithGoogle } from "../../js/firebase.js";
+import { api } from "../../js/api";
+import { setToken } from "../../js/auth";
+import { toast } from "../../js/toast";
+import { firebaseReady, signInWithGoogle } from "../../js/firebase";
 
 function Login() {
     // 登入中先把按鈕鎖住，避免連按跳出好幾個視窗

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getAdminToken } from "../../../js/admin.js";
-import { toast } from "../../../js/toast.js";
+import { getAdminToken } from "../../../js/admin";
+import { toast } from "../../../js/toast";
 
 const HISTORY_PAGE_SIZE = 10;
 

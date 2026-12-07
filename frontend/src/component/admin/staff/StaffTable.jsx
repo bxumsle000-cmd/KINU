@@ -1,4 +1,4 @@
-import { DEPARTMENTS, fmtDateTime } from "../../../js/admin.js";
+import { DEPARTMENTS, fmtDateTime } from "../../../js/admin";
 
 const smallButtonClass = "ml-2 border border-line px-2.5 py-1 text-[12px] hover:border-black";
 

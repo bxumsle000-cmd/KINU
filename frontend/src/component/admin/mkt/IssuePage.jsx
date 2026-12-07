@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { adminApi, fmtDateTime } from "../../../js/admin.js";
-import { toast } from "../../../js/toast.js";
+import { adminApi, fmtDateTime } from "../../../js/admin";
+import { toast } from "../../../js/toast";
 import IssueForm from "./IssueForm.jsx";
 import ScheduleTable from "./ScheduleTable.jsx";
 

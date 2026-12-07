@@ -1,8 +1,8 @@
 import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import { CiHeart } from "react-icons/ci";
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
 import { CountContext } from "../../component/store/CountProvider.jsx";
 import WishListCard from "../../component/store/WishListCard.jsx";
 

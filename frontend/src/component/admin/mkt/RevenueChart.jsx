@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Plotly from "plotly.js-dist-min";
-import { fmtDate } from "../../../js/admin.js";
+import { fmtDate } from "../../../js/admin";
 
 const COLOR_CURRENT = '#2a78d6';    // 本期
 const COLOR_PREVIOUS = '#b5afa8';   // 上期（比較用，刻意淡一點）

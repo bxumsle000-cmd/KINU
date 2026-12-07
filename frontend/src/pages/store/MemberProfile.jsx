@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
 
 const inputClass = "w-full border-b border-[#d6d0c7] bg-transparent py-2 text-[14px] tracking-[.04em] outline-none focus:border-black";
 

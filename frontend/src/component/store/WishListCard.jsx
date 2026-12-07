@@ -1,4 +1,4 @@
-import { money, imgSrc } from "../../js/format.js";
+import { money, imgSrc } from "../../js/format";
 import { IoHeart } from "react-icons/io5";
 import {Link} from "react-router-dom";
 

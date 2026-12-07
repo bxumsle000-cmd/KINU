@@ -1,4 +1,4 @@
-import { fmtDate } from "../../../js/admin.js";
+import { fmtDate } from "../../../js/admin";
 import SalesBarChart from "./SalesBarChart.jsx";
 
 /**

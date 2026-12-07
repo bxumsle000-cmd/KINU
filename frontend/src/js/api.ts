@@ -1,15 +1,23 @@
-import { getToken } from "./auth.js";
+import { getToken } from "./auth";
+
+/** api() 的選項 */
+export interface ApiOptions {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';  // HTTP 方法，沒給就是 GET
+    body?: unknown;                                         // 要送的資料，會轉成 JSON
+    token?: string | null;                                  // 指定 token；沒給就用會員 token（getToken）
+}
 
 /**
  * 呼叫後端 API，回傳解析好的 JSON。
  * 失敗時丟出 Error，message 是後端 ErrorResponse 的 message（例如「不能超過庫存數量」）。
- * 用法：const cart = await api('/api/cart');
+ * 用法：const cart = await api<Schema<'CartResponse'>>('/api/cart');
  *       await api('/api/cart', { method: 'POST', body: { variantId: 1, qty: 1 } });
+ * T 是回傳資料的型別；沒指定就是 unknown，要用欄位前得先指定型別。
  * 有登入（localStorage 有 token）就自動帶上 Authorization header；
- * 要用別的 token（例如後台員工 token）就傳 options.token，見 admin.js 的 adminApi()。
+ * 要用別的 token（例如後台員工 token）就傳 options.token，見 admin.ts 的 adminApi()。
  */
-export async function api(path, options = {}) {
-    const opt = { method: options.method || 'GET', headers: {} };
+export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
+    const opt: RequestInit & { headers: Record<string, string> } = { method: options.method || 'GET', headers: {} };
     const token = options.token ?? getToken();
     if (token) {
         opt.headers['Authorization'] = 'Bearer ' + token;
@@ -30,5 +38,5 @@ export async function api(path, options = {}) {
         throw new Error(message);
     }
     const text = await res.text();          // 204 No Content 沒有內容
-    return text ? JSON.parse(text) : null;
+    return (text ? JSON.parse(text) : null) as T;
 }

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { logoutMember } from "../../js/firebase.js";
+import { logoutMember } from "../../js/firebase";
 
 const MENU_ITEMS = [
     { to: "/member", label: "會員資料", end: true },

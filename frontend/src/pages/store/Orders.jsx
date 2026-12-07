@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
-import { money, imgSrc, fmtDate } from "../../js/format.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
+import { money, imgSrc, fmtDate } from "../../js/format";
 
 // 後端回的訂單狀態（OrderStatus）→ 中文
 const ORDER_STATUS_LABELS = {

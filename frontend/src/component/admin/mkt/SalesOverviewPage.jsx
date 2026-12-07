@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin.js";
-import { toast } from "../../../js/toast.js";
+import { SALES_RANGE_OPTIONS, adminApi, fmtDate } from "../../../js/admin";
+import { toast } from "../../../js/toast";
 import SalesKpiCards from "./SalesKpiCards.jsx";
 import RevenueChart from "./RevenueChart.jsx";
 import SalesExportForm from "./SalesExportForm.jsx";

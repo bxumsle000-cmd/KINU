@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sortSizes } from "../../../js/format.js";
+import { sortSizes } from "../../../js/format";
 
 /**
  * 篩選選項：filters 是 /api/categories/{code}/filters 回來的 { colors, sizes }<br>

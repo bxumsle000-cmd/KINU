@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { getAdminToken } from "../../../js/admin.js";
-import { money } from "../../../js/format.js";
-import { toast } from "../../../js/toast.js";
+import { getAdminToken } from "../../../js/admin";
+import { money } from "../../../js/format";
+import { toast } from "../../../js/toast";
 
 const EMPTY_FORM = {
     productNumber: "",

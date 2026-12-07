@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
 
 const TOPICS = [
     "訂單與物流",

@@ -5,9 +5,9 @@ import {
 import ProductBatchActionBar from "../../component/admin/product/ProductBatchActionBar.jsx";
 import ProductCreateModal from "../../component/admin/product/ProductCreateModal.jsx";
 import ProductEditModal from "../../component/admin/product/ProductEditModal.jsx";
-import { getAdminToken } from "../../js/admin.js";
-import { imgSrc, money } from "../../js/format.js";
-import { toast } from "../../js/toast.js";
+import { getAdminToken } from "../../js/admin";
+import { imgSrc, money } from "../../js/format";
+import { toast } from "../../js/toast";
 
 const PAGE_SIZE = 20;
 

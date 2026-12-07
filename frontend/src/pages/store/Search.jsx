@@ -1,5 +1,5 @@
-import { api } from "../../js/api.js";
-import { toast } from "../../js/toast.js";
+import { api } from "../../js/api";
+import { toast } from "../../js/toast";
 import { CountContext } from "../../component/store/CountProvider.jsx";
 import { useState, useEffect, useContext } from "react";
 import { useSearchParams } from "react-router-dom";

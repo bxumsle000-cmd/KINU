@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { api } from "../../js/api.js";
-import { getToken } from "../../js/auth.js";
-import { logoutMember } from "../../js/firebase.js";
+import { api } from "../../js/api";
+import { getToken } from "../../js/auth";
+import { logoutMember } from "../../js/firebase";
 
 /**
  * 路由守衛：已登入但還沒補填個人資料，又離開了 /complete-profile，就當成不想填，直接登出。

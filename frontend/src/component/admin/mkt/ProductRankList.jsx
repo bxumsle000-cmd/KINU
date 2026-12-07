@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { adminApi } from "../../../js/admin.js";
-import { imgSrc } from "../../../js/format.js";
-import { toast } from "../../../js/toast.js";
+import { adminApi } from "../../../js/admin";
+import { imgSrc } from "../../../js/format";
+import { toast } from "../../../js/toast";
 import Pagination from "../../common/Pagination.jsx";
 import ToggleButtons from "./ToggleButtons.jsx";
 

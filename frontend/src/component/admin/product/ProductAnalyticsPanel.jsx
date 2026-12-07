@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { adminApi } from "../../../js/admin.js";
-import { imgSrc, money } from "../../../js/format.js";
+import { adminApi } from "../../../js/admin";
+import { imgSrc, money } from "../../../js/format";
 
 const PERIOD_OPTIONS = [
     { days: 7, label: "最近 7 天" },

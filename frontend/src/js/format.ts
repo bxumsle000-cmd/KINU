@@ -1,15 +1,15 @@
 /** 990 → NT$990；12500 → NT$12,500 */
-export function money(n) {
+export function money(n: number | string): string {
     return 'NT$' + Number(n).toLocaleString('en-US');
 }
 
 /** 後端存的是相對路徑 img/products/...，前面補 / 讓每一頁都找得到 */
-export function imgSrc(url) {
+export function imgSrc(url: string | null | undefined): string {
     return url ? '/' + url.replace(/^\//, '') : '';
 }
 
 /** 後端的 LocalDateTime：2026-10-29T23:18:36 → 2026/10/29 */
-export function fmtDate(s) {
+export function fmtDate(s: string | null | undefined): string {
     return s ? String(s).slice(0, 10).replace(/-/g, '/') : '';
 }
 
@@ -21,8 +21,8 @@ const LETTER_SIZES = ['XXS', 'XS', 'S', 'S/M', 'M', 'M/L', 'L', 'XL', 'XXL', '3X
  * 順序：字母尺寸 → inch → cm → 其他有數字的（例如 75/80 AB）→ 其他 → ONE SIZE
  * 同一組裡依開頭的數字由小到大，例如 23cm → 23.5cm → 100cm
  */
-export function sortSizes(sizes) {
-    function group(size) {
+export function sortSizes(sizes: readonly string[]): string[] {
+    function group(size: string): number {  // 尺寸屬於哪一組，數字越小排越前面
         if (LETTER_SIZES.includes(size)) return 0;
         if (size === 'ONE SIZE') return 9;
         if (!/^\d/.test(size)) return 8;
